@@ -1,0 +1,3 @@
+# Gradio asks for pillow below 13, which holds known vulnerabilities. ACE-Step's API server reads and
+# writes no image.
+pillow>=13.0.0

@@ -51,7 +51,7 @@ Identifiers: repo `OpenSoundRoom`, package `opensoundroom`, settings prefix `OPE
 ```
 
 - **Python backend** (FastAPI, SQLAlchemy 2, Alembic, Celery, Redis, PostgreSQL 18), **SvelteKit + Svelte 5** page. The models are Python programs with their own pinned environments, and this is what OpenSpeakers, OpenAudio, OpenPapers and OpenSuite use. Rust would add a language and speed up nothing: the time is spent in the model. OpenCutRoom's "no Python" rule is that repo's own.
-- **One worker image per model family**, because their pins conflict: ACE-Step uses Python 3.11 and its own `uv.lock`; MOSS v2 pins Python 3.12, torch 2.9 and transformers 4.57.1.
+- **One worker image per model family**, because their pins conflict: ACE-Step uses Python 3.11 and torch 2.10; MOSS v2 pins Python 3.12, torch 2.9 and transformers 4.57.1. Each has a lock of ours (`ace.lock`, `moss.lock`) with the publisher's versions, raised where one has a known vulnerability with a fix.
 - **The model server is a child process of the worker**, on loopback, and is stopped when idle. ACE-Step documents no way to unload a model and no way to cancel a job; ending the process does both and returns all its memory.
 - **One order for every GPU job:** take the lease, start the child with `CUDA_VISIBLE_DEVICES=<leased UUID>`, wait for its health route, generate, keep it warm for `OPENSOUNDROOM_IDLE_S` (300 by default), stop it, release the lease. A renewal answered "reserved" finishes nothing new and frees the card: the child is ended and the job goes back to its queue.
 - **A child is stopped with SIGTERM, a short grace, then SIGKILL to its process group** (the prototype: both model servers ignore SIGTERM in mid-run).

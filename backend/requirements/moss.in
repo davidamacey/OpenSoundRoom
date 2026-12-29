@@ -1,14 +1,11 @@
 # The environment MOSS-SoundEffect v2.0's pipeline runs in (docker/worker-effects): the publisher's
-# own pins (moss_soundeffect_v2/pyproject.toml of MOSS-TTS 6d24d68), with its torch-cu128 extra and
-# without gradio, which only its demo page imports. The package itself is installed beside these
+# own pins (moss_soundeffect_v2/pyproject.toml of MOSS-TTS 6d24d68), with its torch-cu128 extra,
+# without gradio, which only its demo page imports, and but for the packages under "raised". The package itself is installed beside these
 # from the pinned source. Lock again after a change: scripts/lock-requirements.sh
 numpy==1.26.4
 einops==0.8.2
-pillow==12.2.0
 tqdm==4.67.3
-safetensors==0.7.0
 transformers==4.57.1
-diffusers==0.37.1
 ftfy==6.3.1
 regex==2026.4.4
 soundfile==0.13.1
@@ -22,3 +19,9 @@ torchcodec==0.8.0
 # The package is installed with --no-build-isolation, so what builds it is locked here too.
 setuptools>=68
 wheel
+
+# Raised: the publisher's pin has a known vulnerability with a fix (diffusers 0.37.1, pillow 12.2.0), and
+# diffusers needs a newer safetensors than 0.7.0. protobuf is in moss.overrides.
+diffusers>=0.38.0
+pillow>=13.0.0
+safetensors>=0.8.0

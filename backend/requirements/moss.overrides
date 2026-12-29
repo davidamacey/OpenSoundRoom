@@ -1,0 +1,3 @@
+# descript-audiotools asks for protobuf below 3.20, which has known vulnerabilities. Only its training
+# logger (tensorboard) uses protobuf.
+protobuf>=6.33.5

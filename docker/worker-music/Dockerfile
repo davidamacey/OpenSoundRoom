@@ -1,7 +1,8 @@
 # syntax=docker/dockerfile:1
 # Build context: the repository root (.dockerignore lets in only what is copied here).
 # The music worker: our Celery worker, FFmpeg, and ACE-Step 1.5's own API server from its pinned
-# commit (tag v0.1.8) with its own lock and Python 3.11. It holds no weights. The worker runs in a
+# commit (tag v0.1.8), in an environment of its own (backend/requirements/ace.lock: Python 3.11, torch
+# 2.10, CUDA 12.8). It holds no weights. The worker runs in a
 # Python 3.12 environment of its own and starts the server as a child process.
 FROM ghcr.io/astral-sh/uv:0.9.18@sha256:5713fa8217f92b80223bc83aac7db36ec80a84437dbc0d04bbc659cae030d8c9 AS uv
 
@@ -26,13 +27,19 @@ ENV UV_PYTHON_INSTALL_DIR=/opt/python UV_LINK_MODE=copy
 # A git source at a full commit id is verified by git itself.
 ADD https://github.com/ace-step/ACE-Step-1.5.git#dce621408bee8c31b4fcf4811682eb9359e1bc94 /opt/ace
 WORKDIR /opt/ace
-# --frozen: exactly what ACE-Step's uv.lock names, with its hashes.
+COPY backend/requirements/ace.lock backend/requirements/api.lock /tmp/
+# ACE-Step runs from its source folder, as its own uv sync installs it. Removed: the pip and setuptools of
+# the bare Python and gradio's page server for Node, which nothing here runs.
 RUN --mount=type=cache,id=opensoundroom-uv,target=/root/.cache/uv \
     uv python install 3.11 \
-    && uv sync --frozen --no-dev --python 3.11
-COPY backend/requirements/api.lock /tmp/api.lock
-RUN --mount=type=cache,id=opensoundroom-uv,target=/root/.cache/uv \
-    uv venv /opt/venv --python /usr/local/bin/python3.12 \
+    && uv venv /opt/ace/.venv --python 3.11 \
+    && VIRTUAL_ENV=/opt/ace/.venv uv pip sync --require-hashes \
+        --index-strategy unsafe-best-match /tmp/ace.lock \
+    && VIRTUAL_ENV=/opt/ace/.venv uv pip install --no-deps --no-build-isolation \
+        /opt/ace/acestep/third_parts/nano-vllm --editable /opt/ace \
+    && rm -r /opt/python/cpython-3.11*/lib/python3.11/site-packages/* \
+        /opt/ace/.venv/lib/python3.11/site-packages/gradio/templates/node \
+    && uv venv /opt/venv --python /usr/local/bin/python3.12 \
     && VIRTUAL_ENV=/opt/venv uv pip sync --require-hashes /tmp/api.lock
 
 FROM base AS runtime

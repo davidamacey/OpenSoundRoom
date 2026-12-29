@@ -70,3 +70,8 @@ The first public release.
 - A job whose files cannot be written ends at once and says why.
 - One malformed search result no longer fails the whole library search.
 - Work folders that a killed worker left are removed once their job has ended.
+
+### Security
+
+- The packages of both model workers are raised where the publishers' pins have known vulnerabilities with
+  a fix; the few that cannot be raised are listed with a reason in `scripts/release/trivy-allowlist.txt`.

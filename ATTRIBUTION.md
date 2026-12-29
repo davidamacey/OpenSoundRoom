@@ -24,7 +24,7 @@ publishers' code at a pinned commit, built by `docker/worker-music` and `docker/
 | `opensoundroom-worker-music` | [ACE-Step 1.5](https://github.com/ace-step/ACE-Step-1.5), tag v0.1.8 | `dce621408b` | MIT | `/opt/ace/LICENSE` |
 | `opensoundroom-worker-effects` | [MOSS-TTS](https://github.com/OpenMOSS/MOSS-TTS), folder `moss_soundeffect_v2` | `6d24d68d3c` | Apache-2.0 | `/opt/moss/LICENSE` |
 
-Their Python packages keep their own licences (ACE-Step's `uv.lock` at that commit;
+Their Python packages keep their own licences (`backend/requirements/ace.lock`;
 `backend/requirements/moss.lock`), and the FFmpeg of Debian that both images and `opensoundroom-io` (the
 import worker) hold is GPL-2.0-or-later.
 

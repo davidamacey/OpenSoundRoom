@@ -2,3 +2,13 @@
 # default). A line with no reason, no date or a past date makes scripts/release/trivy_gate.sh fail.
 # Review at every release and delete a line when the fix ships. An entry comes only after a scan of
 # this repo's own images.
+
+# The two model workers publish no port and have no way to the internet. They load only the models of
+# configs/models.yaml, whose every file was checked against its sha256 there, from a read-only store.
+# ACE-Step 1.5 asks for transformers below 4.58 and MOSS-SoundEffect v2.0 for 4.57.1.
+CVE-2026-4372 exp:2027-03-29 # transformers: needs a tampered config.json that names code on the Hub; the files are checked and the worker is offline
+CVE-2026-5241 exp:2027-03-29 # transformers: needs a hostile LightGlue model; no model here is one
+CVE-2026-9856 exp:2027-03-29 # transformers: save_pretrained() of a hostile tokenizer; the workers save none
+CVE-2026-145808 exp:2027-03-29 # transformers: the `transformers serve` command, which nothing here runs
+# MOSS-SoundEffect v2.0 pins torch 2.9.0.
+CVE-2026-24747 exp:2027-03-29 # torch: torch.load() of a tampered checkpoint; every checkpoint was checked against its sha256

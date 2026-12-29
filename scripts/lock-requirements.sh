@@ -8,9 +8,15 @@ for name in api dev; do
     timeout 300 uv pip compile --quiet --universal --python-version 3.12 --generate-hashes \
         --custom-compile-command scripts/lock-requirements.sh "$@" -o "$name.lock" "$name.in"
 done
-# The effects model's own environment: Linux and CUDA only, so it is not locked for every platform.
-# The worker's Python there is the image's; torch comes from its own index.
-timeout 900 uv pip compile --quiet --python-version 3.12 --python-platform x86_64-manylinux_2_28 \
-    --generate-hashes --custom-compile-command scripts/lock-requirements.sh \
-    --extra-index-url https://download.pytorch.org/whl/cu128 --index-strategy unsafe-best-match \
-    --emit-index-url "$@" -o moss.lock moss.in
+# The models' own environments: Linux and CUDA only, so they are not locked for every platform. Their
+# torch comes from its own index.
+lock_model() {
+    local name="$1" python="$2"
+    shift 2
+    timeout 900 uv pip compile --quiet --python-version "$python" --python-platform x86_64-manylinux_2_28 \
+        --generate-hashes --custom-compile-command scripts/lock-requirements.sh \
+        --extra-index-url https://download.pytorch.org/whl/cu128 --index-strategy unsafe-best-match \
+        --emit-index-url --override "$name.overrides" "$@" -o "$name.lock" "$name.in"
+}
+lock_model ace 3.11 "$@"
+lock_model moss 3.12 "$@"

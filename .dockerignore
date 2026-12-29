@@ -3,6 +3,7 @@
 !ATTRIBUTION.md
 !LICENSE
 !NOTICE
+!backend/requirements/ace.lock
 !backend/requirements/api.lock
 !backend/requirements/moss.lock
 !backend/alembic.ini
