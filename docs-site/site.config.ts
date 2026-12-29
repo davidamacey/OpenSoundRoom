@@ -28,8 +28,8 @@ export const siteConfig = {
   copyrightHolder: 'OpenSoundRoom contributors',
 
   announcementBar: {
-    id: 'before-0-1-0',
-    content: 'Release 0.1.0 is being prepared. Until then, build the images from the checkout.',
+    id: 'release-0-1-0',
+    content: 'OpenSoundRoom 0.1.0 is out, with images on Docker Hub.',
     backgroundColor: '#0c211d',
     textColor: '#b4cdc2',
   },
@@ -59,6 +59,7 @@ export const siteConfig = {
       title: 'Project',
       items: [
         {label: 'GitHub', href: githubRepo},
+        {label: 'Docker Hub', href: 'https://hub.docker.com/r/davidamacey/opensoundroom-api'},
         {label: 'Changelog', href: `${githubRepo}/blob/main/CHANGELOG.md`},
         {label: 'Report a problem', href: `${githubRepo}/issues`},
         {label: 'Contributing', to: '/docs/development/contributing'},

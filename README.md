@@ -43,12 +43,12 @@ You need Linux with Docker and Compose. To make sounds you also need an NVIDIA c
 ```bash
 git clone https://github.com/davidamacey/OpenSoundRoom.git
 cd OpenSoundRoom
-./setup-opensoundroom.sh          # writes .env and the secrets; downloads no model
-./opensoundroom.sh start --build
+./setup-opensoundroom.sh --published     # writes .env and the secrets; downloads no model
+./opensoundroom.sh start
 ```
 
-That builds the images from the checkout; images on Docker Hub come with the 0.1.0 release. Then open
-`http://127.0.0.1:5773`, accept a model's licence, download it, and
+That runs the [images on Docker Hub](https://hub.docker.com/r/davidamacey/opensoundroom-api); leave out
+`--published` and use `start --build` to build them from the checkout. Then open `http://127.0.0.1:5773`, accept a model's licence, download it, and
 [make your first sound](docs-site/docs/getting-started/first-sound.md). The page listens on this server
 only and has no sign-in until you set one: read
 [opening it to other devices](docs-site/docs/getting-started/install.md#open-it-from-other-devices) first.
