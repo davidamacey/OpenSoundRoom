@@ -49,9 +49,10 @@ for entry in "${entries[@]}"; do
             --label "org.opencontainers.image.revision=$commit" \
             --label org.opencontainers.image.source=https://github.com/davidamacey/OpenSoundRoom \
             ${target:+--target "$target"} --tag "$image" --file "$dockerfile" "$context"
-        # Other scans on the host do not wait for this one's cache lock.
-        TRIVY_CACHE_BACKEND="${TRIVY_CACHE_BACKEND:-memory}" \
-            timeout 1800 scripts/release/trivy_gate.sh image "$image" || failed+=("$name")
+        # Other scans on the host do not wait for this one's cache lock. Trivy's own limit of five minutes
+        # is too short for the 10 GB of a model worker.
+        TRIVY_CACHE_BACKEND="${TRIVY_CACHE_BACKEND:-memory}" TRIVY_TIMEOUT="${TRIVY_TIMEOUT:-30m}" \
+            timeout 2000 scripts/release/trivy_gate.sh image "$image" || failed+=("$name")
     fi
     [[ "$(docker inspect -f '{{index .Config.Labels "org.opencontainers.image.revision"}}' "$image")" == "$commit" ]] || {
         echo "$image was not built from $commit" >&2
