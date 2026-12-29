@@ -25,6 +25,8 @@ from typing import Any
 import httpx
 import pytest
 
+from opensoundroom.presence import EVERY_S
+
 ROOT = Path(__file__).resolve().parents[2]
 # A first start of the effects model compiles it. The variables are not OPENSOUNDROOM_ ones: the
 # tests' own setup removes those.
@@ -143,7 +145,13 @@ def test_a_running_job_is_cancelled_and_frees_the_card(api: httpx.Client) -> Non
 
     assert asked["status"] in ("cancelling", "cancelled")
     assert (done["status"], done["outputs"]) == ("cancelled", [])
-    assert states(api)["ace-step-1.5-xl-turbo"] == "stopped"
+    # The worker says what its model does every EVERY_S seconds, so the word may be that old. An
+    # idle unload cannot pass for the cancel's: the stack's idle time is longer than this wait.
+    assert float(setting("IDLE_S")) > 2 * EVERY_S
+    until = time.monotonic() + 2 * EVERY_S
+    while (state := states(api)["ace-step-1.5-xl-turbo"]) != "stopped":
+        assert time.monotonic() < until, state
+        time.sleep(1)
 
 
 def wait_for_end(api: httpx.Client, job_id: str, seconds: float) -> dict[str, Any]:
