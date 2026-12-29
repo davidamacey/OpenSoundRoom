@@ -1,0 +1,25 @@
+# Python packages are not here: their locks are made by scripts/lock-requirements.sh.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: weekly }
+    commit-message: { prefix: ci }
+    groups:
+      actions: { patterns: ["*"] }
+  - package-ecosystem: docker
+    directories: [/docker/*, /frontend]
+    schedule: { interval: weekly }
+    commit-message: { prefix: build }
+    groups:
+      images: { patterns: ["*"] }
+  - package-ecosystem: docker-compose
+    directory: /
+    schedule: { interval: weekly }
+    commit-message: { prefix: build }
+  - package-ecosystem: npm
+    directories: [/frontend, /docs-site]
+    schedule: { interval: weekly }
+    commit-message: { prefix: build }
+    groups:
+      npm: { patterns: ["*"], update-types: [minor, patch] }
