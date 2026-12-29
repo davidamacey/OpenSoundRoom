@@ -1,0 +1,11 @@
+OpenSoundRoom
+Licensed under the GNU Affero General Public License, version 3 or later (LICENSE).
+
+The web app's design tokens, control classes and shell come from OpenAudio, which took them from
+OpenSpeakers and Cropwright (all AGPL-3.0). Backend, script and workflow files come from OpenPapers and
+OpenCutRoom (AGPL-3.0). Each copied file names its source.
+
+The model worker images also hold the publishers' inference code, unchanged: ACE-Step 1.5 (MIT,
+Copyright ACE-Step contributors) in the music image at /opt/ace, and MOSS-SoundEffect v2.0 from
+MOSS-TTS (Apache-2.0, Copyright OpenMOSS) in the effects image; their licence texts are in the images.
+No image holds model weights.

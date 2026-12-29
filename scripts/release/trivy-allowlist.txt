@@ -1,0 +1,4 @@
+# Accepted vulnerability findings, one per line: `CVE-ID exp:YYYY-MM-DD # reason` (90 days by
+# default). A line with no reason, no date or a past date makes scripts/release/trivy_gate.sh fail.
+# Review at every release and delete a line when the fix ships. An entry comes only after a scan of
+# this repo's own images.

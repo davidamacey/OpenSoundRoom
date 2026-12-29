@@ -1,0 +1,4825 @@
+{
+  "components": {
+    "schemas": {
+      "Asked": {
+        "description": "What the model was asked for, which is not what it made: see `measured`.",
+        "properties": {
+          "bpm": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bpm"
+          },
+          "key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Key"
+          },
+          "loudness_lufs": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Loudness Lufs"
+          },
+          "lyrics": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lyrics"
+          },
+          "seconds": {
+            "title": "Seconds",
+            "type": "number"
+          }
+        },
+        "required": [
+          "seconds"
+        ],
+        "title": "Asked",
+        "type": "object"
+      },
+      "Download": {
+        "description": "The latest download of a model.",
+        "properties": {
+          "bytes_done": {
+            "title": "Bytes Done",
+            "type": "integer"
+          },
+          "bytes_total": {
+            "title": "Bytes Total",
+            "type": "integer"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "state": {
+            "enum": [
+              "queued",
+              "running",
+              "failed",
+              "cancelled",
+              "done"
+            ],
+            "title": "State",
+            "type": "string"
+          }
+        },
+        "required": [
+          "state",
+          "bytes_done",
+          "bytes_total"
+        ],
+        "title": "Download",
+        "type": "object"
+      },
+      "Draft": {
+        "description": "A draft, and the job it became.",
+        "properties": {
+          "chat_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Back to the chat it came from",
+            "title": "Chat Url"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "draft_id": {
+            "format": "uuid",
+            "title": "Draft Id",
+            "type": "string"
+          },
+          "expires_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When an unapproved draft is removed",
+            "title": "Expires At"
+          },
+          "job": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/HistoryJob"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null until it is approved"
+          },
+          "links": {
+            "$ref": "#/components/schemas/DraftLinks"
+          },
+          "operation": {
+            "enum": [
+              "music",
+              "sound_effect"
+            ],
+            "title": "Operation",
+            "type": "string"
+          },
+          "params": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MusicParams"
+              },
+              {
+                "$ref": "#/components/schemas/SoundEffectParams"
+              }
+            ],
+            "description": "Once approved: what was approved",
+            "title": "Params"
+          },
+          "source": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DraftSource"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "state": {
+            "enum": [
+              "draft",
+              "approved",
+              "discarded"
+            ],
+            "title": "State",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "draft_id",
+          "operation",
+          "params",
+          "state",
+          "version",
+          "source",
+          "chat_url",
+          "links",
+          "job",
+          "created_at",
+          "updated_at",
+          "expires_at"
+        ],
+        "title": "Draft",
+        "type": "object"
+      },
+      "DraftApproval": {
+        "additionalProperties": false,
+        "description": "Approve exactly this version.",
+        "properties": {
+          "version": {
+            "description": "The `version` of the copy this is based on",
+            "minimum": 1.0,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "version"
+        ],
+        "title": "DraftApproval",
+        "type": "object"
+      },
+      "DraftLinks": {
+        "description": "Paths below the app's own address.",
+        "properties": {
+          "ui": {
+            "description": "The page to edit and approve it, and later to hear it",
+            "title": "Ui",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ui"
+        ],
+        "title": "DraftLinks",
+        "type": "object"
+      },
+      "DraftPage": {
+        "description": "The drafts that wait for a yes, newest first.",
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/Draft"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Pass it back as `cursor`; null on the last page",
+            "title": "Next Cursor"
+          }
+        },
+        "required": [
+          "items",
+          "next_cursor"
+        ],
+        "title": "DraftPage",
+        "type": "object"
+      },
+      "DraftSource": {
+        "additionalProperties": false,
+        "description": "Where a draft comes from.",
+        "properties": {
+          "app": {
+            "description": "For example `hearth`",
+            "pattern": "^[a-z][a-z0-9-]{0,39}$",
+            "title": "App",
+            "type": "string"
+          },
+          "chat_id": {
+            "anyOf": [
+              {
+                "pattern": "^[A-Za-z0-9-]{1,64}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The chat to link back to, below the address in the server's settings",
+            "title": "Chat Id"
+          }
+        },
+        "required": [
+          "app"
+        ],
+        "title": "DraftSource",
+        "type": "object"
+      },
+      "ErrorBody": {
+        "description": "Every refusal.",
+        "properties": {
+          "code": {
+            "enum": [
+              "not_ready",
+              "busy",
+              "queue_full",
+              "token_required",
+              "bad_params",
+              "not_found",
+              "idempotency_conflict",
+              "job_not_finished",
+              "licence_not_accepted",
+              "licence_changed",
+              "download_running",
+              "no_space",
+              "source_not_set_up",
+              "source_rate_limited",
+              "source_unavailable",
+              "page_only",
+              "draft_changed",
+              "draft_closed",
+              "too_many_drafts",
+              "wrong_passphrase",
+              "too_many_attempts",
+              "sign_in_off"
+            ],
+            "title": "Code",
+            "type": "string"
+          },
+          "field": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The parameter that was refused",
+            "title": "Field"
+          },
+          "message": {
+            "description": "A sentence for a person",
+            "title": "Message",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ],
+        "title": "ErrorBody",
+        "type": "object"
+      },
+      "FeedModel": {
+        "description": "One model.",
+        "properties": {
+          "available": {
+            "title": "Available",
+            "type": "boolean"
+          },
+          "best_for": {
+            "title": "Best For",
+            "type": "string"
+          },
+          "busy": {
+            "title": "Busy",
+            "type": "boolean"
+          },
+          "capabilities": {
+            "items": {
+              "enum": [
+                "music",
+                "sound-effects",
+                "vocals",
+                "tempo"
+              ],
+              "type": "string"
+            },
+            "title": "Capabilities",
+            "type": "array"
+          },
+          "expected_load_s": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null until measured",
+            "title": "Expected Load S"
+          },
+          "gpu": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The card it is on; null while it is stopped",
+            "title": "Gpu"
+          },
+          "home_use_only": {
+            "title": "Home Use Only",
+            "type": "boolean"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "const": "sound",
+            "default": "sound",
+            "title": "Kind",
+            "type": "string"
+          },
+          "licence": {
+            "$ref": "#/components/schemas/Licence"
+          },
+          "limits": {
+            "$ref": "#/components/schemas/Limits"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why it is not available",
+            "title": "Reason"
+          },
+          "since": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Epoch seconds of the last state change",
+            "title": "Since"
+          },
+          "source": {
+            "const": "opensoundroom",
+            "default": "opensoundroom",
+            "title": "Source",
+            "type": "string"
+          },
+          "state": {
+            "enum": [
+              "stopped",
+              "loading",
+              "ready",
+              "unloading"
+            ],
+            "title": "State",
+            "type": "string"
+          },
+          "vram_mb": {
+            "title": "Vram Mb",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "state",
+          "gpu",
+          "vram_mb",
+          "expected_load_s",
+          "since",
+          "busy",
+          "available",
+          "licence",
+          "home_use_only",
+          "capabilities",
+          "limits",
+          "best_for"
+        ],
+        "title": "FeedModel",
+        "type": "object"
+      },
+      "FeedPool": {
+        "description": "One graphics card. Sizes are null when no worker has reported them.",
+        "properties": {
+          "gpu": {
+            "title": "Gpu",
+            "type": "integer"
+          },
+          "limit_mb": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Limit Mb"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "used_mb": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Used Mb"
+          }
+        },
+        "required": [
+          "name",
+          "gpu",
+          "limit_mb",
+          "used_mb"
+        ],
+        "title": "FeedPool",
+        "type": "object"
+      },
+      "GeneratedOrigin": {
+        "description": "Made here by a model.",
+        "properties": {
+          "asked": {
+            "$ref": "#/components/schemas/Asked"
+          },
+          "licence": {
+            "$ref": "#/components/schemas/Licence",
+            "description": "As it was when the file was made"
+          },
+          "model": {
+            "title": "Model",
+            "type": "string"
+          },
+          "prompt": {
+            "title": "Prompt",
+            "type": "string"
+          },
+          "revision": {
+            "title": "Revision",
+            "type": "string"
+          },
+          "seed": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seed"
+          },
+          "type": {
+            "const": "generated",
+            "default": "generated",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "model",
+          "revision",
+          "licence",
+          "prompt",
+          "seed",
+          "asked"
+        ],
+        "title": "GeneratedOrigin",
+        "type": "object"
+      },
+      "Health": {
+        "description": "The process answers.",
+        "properties": {
+          "status": {
+            "const": "ok",
+            "default": "ok",
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "title": "Health",
+        "type": "object"
+      },
+      "HistoryJob": {
+        "description": "A job as the page lists it, with what was asked.",
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At"
+          },
+          "job_id": {
+            "format": "uuid",
+            "title": "Job Id",
+            "type": "string"
+          },
+          "operation": {
+            "enum": [
+              "music",
+              "sound_effect",
+              "library_import"
+            ],
+            "title": "Operation",
+            "type": "string"
+          },
+          "outputs": {
+            "items": {
+              "$ref": "#/components/schemas/Output"
+            },
+            "title": "Outputs",
+            "type": "array"
+          },
+          "params": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MusicParams"
+              },
+              {
+                "$ref": "#/components/schemas/SoundEffectParams"
+              },
+              {
+                "$ref": "#/components/schemas/LibraryImportParams"
+              }
+            ],
+            "title": "Params"
+          },
+          "progress": {
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Progress",
+            "type": "number"
+          },
+          "status": {
+            "enum": [
+              "queued",
+              "running",
+              "cancelling",
+              "succeeded",
+              "failed",
+              "cancelled"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "summary": {
+            "description": "One line: what it does, or why it waits",
+            "title": "Summary",
+            "type": "string"
+          }
+        },
+        "required": [
+          "job_id",
+          "operation",
+          "status",
+          "progress",
+          "summary",
+          "outputs",
+          "created_at",
+          "finished_at",
+          "params"
+        ],
+        "title": "HistoryJob",
+        "type": "object"
+      },
+      "Job": {
+        "description": "A job as it is now.",
+        "properties": {
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "job_id": {
+            "format": "uuid",
+            "title": "Job Id",
+            "type": "string"
+          },
+          "operation": {
+            "enum": [
+              "music",
+              "sound_effect",
+              "library_import"
+            ],
+            "title": "Operation",
+            "type": "string"
+          },
+          "outputs": {
+            "items": {
+              "$ref": "#/components/schemas/Output"
+            },
+            "title": "Outputs",
+            "type": "array"
+          },
+          "progress": {
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Progress",
+            "type": "number"
+          },
+          "status": {
+            "enum": [
+              "queued",
+              "running",
+              "cancelling",
+              "succeeded",
+              "failed",
+              "cancelled"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "summary": {
+            "description": "One line: what it does, or why it waits",
+            "title": "Summary",
+            "type": "string"
+          }
+        },
+        "required": [
+          "job_id",
+          "operation",
+          "status",
+          "progress",
+          "summary",
+          "outputs"
+        ],
+        "title": "Job",
+        "type": "object"
+      },
+      "JobAccepted": {
+        "description": "The job is stored and queued.",
+        "properties": {
+          "job_id": {
+            "format": "uuid",
+            "title": "Job Id",
+            "type": "string"
+          },
+          "poll": {
+            "description": "Path of the job",
+            "title": "Poll",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "queued",
+              "running",
+              "cancelling",
+              "succeeded",
+              "failed",
+              "cancelled"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "job_id",
+          "status",
+          "poll"
+        ],
+        "title": "JobAccepted",
+        "type": "object"
+      },
+      "JobPage": {
+        "description": "Newest first.",
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/HistoryJob"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Pass it back as `cursor`; null on the last page",
+            "title": "Next Cursor"
+          }
+        },
+        "required": [
+          "items",
+          "next_cursor"
+        ],
+        "title": "JobPage",
+        "type": "object"
+      },
+      "LibraryImportParams": {
+        "additionalProperties": false,
+        "description": "One item of a library search.",
+        "properties": {
+          "item_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Item Id",
+            "type": "string"
+          },
+          "kind": {
+            "default": "music",
+            "description": "What it was searched as",
+            "enum": [
+              "music",
+              "sound_effect"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "source": {
+            "enum": [
+              "openverse",
+              "freesound"
+            ],
+            "title": "Source",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source",
+          "item_id"
+        ],
+        "title": "LibraryImportParams",
+        "type": "object"
+      },
+      "LibraryImportRequest": {
+        "additionalProperties": false,
+        "description": "Fetch a library item with its credit.",
+        "properties": {
+          "operation": {
+            "const": "library_import",
+            "title": "Operation",
+            "type": "string"
+          },
+          "params": {
+            "$ref": "#/components/schemas/LibraryImportParams"
+          },
+          "wait_s": {
+            "default": 0,
+            "description": "Answer the finished job if it ends by then",
+            "maximum": 120.0,
+            "minimum": 0.0,
+            "title": "Wait S",
+            "type": "number"
+          }
+        },
+        "required": [
+          "operation",
+          "params"
+        ],
+        "title": "LibraryImportRequest",
+        "type": "object"
+      },
+      "LibraryItem": {
+        "description": "One item. A licence that forbids changed copies (ND) never appears here.",
+        "properties": {
+          "attribution": {
+            "description": "The credit line, ready to use",
+            "title": "Attribution",
+            "type": "string"
+          },
+          "bpm": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The tempo the source states",
+            "title": "Bpm"
+          },
+          "creator": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Creator"
+          },
+          "item_id": {
+            "title": "Item Id",
+            "type": "string"
+          },
+          "licence": {
+            "$ref": "#/components/schemas/Licence"
+          },
+          "page_url": {
+            "title": "Page Url",
+            "type": "string"
+          },
+          "preview_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "On the source's own server",
+            "title": "Preview Url"
+          },
+          "seconds": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seconds"
+          },
+          "source": {
+            "enum": [
+              "openverse",
+              "freesound"
+            ],
+            "title": "Source",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source",
+          "item_id",
+          "title",
+          "creator",
+          "page_url",
+          "preview_url",
+          "seconds",
+          "bpm",
+          "licence",
+          "attribution"
+        ],
+        "title": "LibraryItem",
+        "type": "object"
+      },
+      "LibraryOrigin": {
+        "description": "Imported from a library.",
+        "properties": {
+          "attribution": {
+            "description": "The credit line, ready to use",
+            "title": "Attribution",
+            "type": "string"
+          },
+          "bpm": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The tempo the source states",
+            "title": "Bpm"
+          },
+          "creator": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Creator"
+          },
+          "item_id": {
+            "title": "Item Id",
+            "type": "string"
+          },
+          "licence": {
+            "$ref": "#/components/schemas/Licence"
+          },
+          "page_url": {
+            "title": "Page Url",
+            "type": "string"
+          },
+          "preview": {
+            "description": "The source's preview, not its original file",
+            "title": "Preview",
+            "type": "boolean"
+          },
+          "source": {
+            "enum": [
+              "openverse",
+              "freesound"
+            ],
+            "title": "Source",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "type": {
+            "const": "library",
+            "default": "library",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source",
+          "item_id",
+          "title",
+          "creator",
+          "page_url",
+          "licence",
+          "attribution",
+          "preview"
+        ],
+        "title": "LibraryOrigin",
+        "type": "object"
+      },
+      "LibraryPage": {
+        "description": "One page of results.",
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/LibraryItem"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Pass it back as `cursor`; null on the last page",
+            "title": "Next Cursor"
+          }
+        },
+        "required": [
+          "items",
+          "next_cursor"
+        ],
+        "title": "LibraryPage",
+        "type": "object"
+      },
+      "LibrarySourceChange": {
+        "additionalProperties": false,
+        "description": "Change one library; a field left out stays as it is.",
+        "properties": {
+          "client_id": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Client Id"
+          },
+          "enabled": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Enabled"
+          },
+          "key": {
+            "anyOf": [
+              {
+                "format": "password",
+                "maxLength": 500,
+                "type": "string",
+                "writeOnly": true
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Empty removes the key",
+            "title": "Key"
+          },
+          "source": {
+            "enum": [
+              "openverse",
+              "freesound"
+            ],
+            "title": "Source",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source"
+        ],
+        "title": "LibrarySourceChange",
+        "type": "object"
+      },
+      "LibrarySourceState": {
+        "description": "One library. Its key can be set and never read back.",
+        "properties": {
+          "enabled": {
+            "title": "Enabled",
+            "type": "boolean"
+          },
+          "key_set": {
+            "title": "Key Set",
+            "type": "boolean"
+          },
+          "source": {
+            "enum": [
+              "openverse",
+              "freesound"
+            ],
+            "title": "Source",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source",
+          "enabled",
+          "key_set"
+        ],
+        "title": "LibrarySourceState",
+        "type": "object"
+      },
+      "Licence": {
+        "description": "The licence a model or a library item is under, as a fact and not a judgement.",
+        "properties": {
+          "home_use_only": {
+            "description": "Commercial use is not allowed by this licence",
+            "title": "Home Use Only",
+            "type": "boolean"
+          },
+          "id": {
+            "description": "SPDX id where one exists, for example MIT or CC-BY-4.0",
+            "title": "Id",
+            "type": "string"
+          },
+          "url": {
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "url",
+          "home_use_only"
+        ],
+        "title": "Licence",
+        "type": "object"
+      },
+      "LicenceAcceptance": {
+        "additionalProperties": false,
+        "description": "Accept exactly the text that was read.",
+        "properties": {
+          "text_sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Text Sha256",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text_sha256"
+        ],
+        "title": "LicenceAcceptance",
+        "type": "object"
+      },
+      "LicenceText": {
+        "description": "The text to read before accepting.",
+        "properties": {
+          "licence": {
+            "$ref": "#/components/schemas/Licence"
+          },
+          "model": {
+            "title": "Model",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          },
+          "text_sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Text Sha256",
+            "type": "string"
+          }
+        },
+        "required": [
+          "model",
+          "licence",
+          "text",
+          "text_sha256"
+        ],
+        "title": "LicenceText",
+        "type": "object"
+      },
+      "Limits": {
+        "description": "What one model accepts, from the registry.",
+        "properties": {
+          "accepts": {
+            "items": {
+              "enum": [
+                "bpm",
+                "key",
+                "lyrics",
+                "seed"
+              ],
+              "type": "string"
+            },
+            "title": "Accepts",
+            "type": "array"
+          },
+          "bpm": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Range"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null: the model takes no tempo"
+          },
+          "max_count": {
+            "title": "Max Count",
+            "type": "integer"
+          },
+          "max_seconds": {
+            "title": "Max Seconds",
+            "type": "number"
+          },
+          "min_seconds": {
+            "title": "Min Seconds",
+            "type": "number"
+          }
+        },
+        "required": [
+          "min_seconds",
+          "max_seconds",
+          "max_count",
+          "accepts"
+        ],
+        "title": "Limits",
+        "type": "object"
+      },
+      "Links": {
+        "description": "Paths below the app's own address.",
+        "properties": {
+          "content": {
+            "description": "The file",
+            "title": "Content",
+            "type": "string"
+          },
+          "ui": {
+            "description": "The page that shows the job",
+            "title": "Ui",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ui",
+          "content"
+        ],
+        "title": "Links",
+        "type": "object"
+      },
+      "Measured": {
+        "description": "Read from the finished file.",
+        "properties": {
+          "channels": {
+            "title": "Channels",
+            "type": "integer"
+          },
+          "loudness_lufs": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null for silence or a very short file",
+            "title": "Loudness Lufs"
+          },
+          "peak_dbtp": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null for silence",
+            "title": "Peak Dbtp"
+          },
+          "sample_rate": {
+            "title": "Sample Rate",
+            "type": "integer"
+          },
+          "seconds": {
+            "title": "Seconds",
+            "type": "number"
+          }
+        },
+        "required": [
+          "seconds",
+          "sample_rate",
+          "channels",
+          "loudness_lufs",
+          "peak_dbtp"
+        ],
+        "title": "Measured",
+        "type": "object"
+      },
+      "ModelInfo": {
+        "description": "One model of the registry.",
+        "properties": {
+          "best_for": {
+            "title": "Best For",
+            "type": "string"
+          },
+          "bytes": {
+            "description": "Size of the download",
+            "title": "Bytes",
+            "type": "integer"
+          },
+          "capabilities": {
+            "items": {
+              "enum": [
+                "music",
+                "sound-effects",
+                "vocals",
+                "tempo"
+              ],
+              "type": "string"
+            },
+            "title": "Capabilities",
+            "type": "array"
+          },
+          "default_for": {
+            "items": {
+              "enum": [
+                "music",
+                "sound_effect"
+              ],
+              "type": "string"
+            },
+            "title": "Default For",
+            "type": "array"
+          },
+          "download": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Download"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "gated": {
+            "description": "The publisher asks for an account that accepted its terms",
+            "title": "Gated",
+            "type": "boolean"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "installed": {
+            "description": "Every file is there and its hash was checked",
+            "title": "Installed",
+            "type": "boolean"
+          },
+          "licence": {
+            "$ref": "#/components/schemas/ModelLicence"
+          },
+          "limits": {
+            "$ref": "#/components/schemas/Limits"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "operations": {
+            "items": {
+              "enum": [
+                "music",
+                "sound_effect"
+              ],
+              "type": "string"
+            },
+            "title": "Operations",
+            "type": "array"
+          },
+          "revision": {
+            "title": "Revision",
+            "type": "string"
+          },
+          "vram_mb": {
+            "title": "Vram Mb",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "best_for",
+          "operations",
+          "default_for",
+          "capabilities",
+          "limits",
+          "revision",
+          "bytes",
+          "vram_mb",
+          "gated",
+          "licence",
+          "installed",
+          "download"
+        ],
+        "title": "ModelInfo",
+        "type": "object"
+      },
+      "ModelLicence": {
+        "description": "The licence of a model and whether its present text was accepted.",
+        "properties": {
+          "accepted_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null until this very text is accepted; a changed text asks again",
+            "title": "Accepted At"
+          },
+          "home_use_only": {
+            "description": "Commercial use is not allowed by this licence",
+            "title": "Home Use Only",
+            "type": "boolean"
+          },
+          "id": {
+            "description": "SPDX id where one exists, for example MIT or CC-BY-4.0",
+            "title": "Id",
+            "type": "string"
+          },
+          "text_sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Text Sha256",
+            "type": "string"
+          },
+          "url": {
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "url",
+          "home_use_only",
+          "text_sha256",
+          "accepted_at"
+        ],
+        "title": "ModelLicence",
+        "type": "object"
+      },
+      "Models": {
+        "description": "The registry, as this server has it.",
+        "properties": {
+          "free_bytes": {
+            "description": "Free space where the models are kept",
+            "title": "Free Bytes",
+            "type": "integer"
+          },
+          "models": {
+            "items": {
+              "$ref": "#/components/schemas/ModelInfo"
+            },
+            "title": "Models",
+            "type": "array"
+          }
+        },
+        "required": [
+          "models",
+          "free_bytes"
+        ],
+        "title": "Models",
+        "type": "object"
+      },
+      "MusicDraftChange": {
+        "additionalProperties": false,
+        "description": "Replace the options of a music draft.",
+        "properties": {
+          "operation": {
+            "const": "music",
+            "title": "Operation",
+            "type": "string"
+          },
+          "params": {
+            "$ref": "#/components/schemas/MusicParams"
+          },
+          "version": {
+            "description": "The `version` of the copy this is based on",
+            "minimum": 1.0,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "version",
+          "operation",
+          "params"
+        ],
+        "title": "MusicDraftChange",
+        "type": "object"
+      },
+      "MusicDraftRequest": {
+        "additionalProperties": false,
+        "description": "Prepare music.",
+        "properties": {
+          "operation": {
+            "const": "music",
+            "title": "Operation",
+            "type": "string"
+          },
+          "params": {
+            "$ref": "#/components/schemas/MusicParams"
+          },
+          "source": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DraftSource"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "operation",
+          "params"
+        ],
+        "title": "MusicDraftRequest",
+        "type": "object"
+      },
+      "MusicParams": {
+        "additionalProperties": false,
+        "description": "A piece of music described in words.",
+        "properties": {
+          "bpm": {
+            "anyOf": [
+              {
+                "maximum": 300.0,
+                "minimum": 30.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The tempo to ask for",
+            "title": "Bpm"
+          },
+          "count": {
+            "default": 1,
+            "description": "How many variants",
+            "maximum": 4.0,
+            "minimum": 1.0,
+            "title": "Count",
+            "type": "integer"
+          },
+          "format": {
+            "default": "flac",
+            "enum": [
+              "flac",
+              "wav"
+            ],
+            "title": "Format",
+            "type": "string"
+          },
+          "instrumental": {
+            "default": true,
+            "description": "False is needed to send lyrics",
+            "title": "Instrumental",
+            "type": "boolean"
+          },
+          "key": {
+            "anyOf": [
+              {
+                "pattern": "^[A-G][#b]? (major|minor)$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "For example `F# minor`",
+            "title": "Key"
+          },
+          "loudness_lufs": {
+            "anyOf": [
+              {
+                "maximum": -9.0,
+                "minimum": -30.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Integrated loudness, EBU R 128. Default: the server's",
+            "title": "Loudness Lufs"
+          },
+          "lyrics": {
+            "anyOf": [
+              {
+                "maxLength": 4000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lyrics"
+          },
+          "model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Default: the operation's default model",
+            "title": "Model"
+          },
+          "prompt": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Prompt",
+            "type": "string"
+          },
+          "seconds": {
+            "exclusiveMinimum": 0.0,
+            "maximum": 600.0,
+            "title": "Seconds",
+            "type": "number"
+          },
+          "seed": {
+            "anyOf": [
+              {
+                "maximum": 4294967295.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Default: a random one",
+            "title": "Seed"
+          }
+        },
+        "required": [
+          "prompt",
+          "seconds"
+        ],
+        "title": "MusicParams",
+        "type": "object"
+      },
+      "MusicRequest": {
+        "additionalProperties": false,
+        "description": "Make music.",
+        "properties": {
+          "operation": {
+            "const": "music",
+            "title": "Operation",
+            "type": "string"
+          },
+          "params": {
+            "$ref": "#/components/schemas/MusicParams"
+          },
+          "wait_s": {
+            "default": 0,
+            "description": "Answer the finished job if it ends by then",
+            "maximum": 120.0,
+            "minimum": 0.0,
+            "title": "Wait S",
+            "type": "number"
+          }
+        },
+        "required": [
+          "operation",
+          "params"
+        ],
+        "title": "MusicRequest",
+        "type": "object"
+      },
+      "Operation": {
+        "description": "One thing a job can do.",
+        "properties": {
+          "id": {
+            "enum": [
+              "music",
+              "sound_effect",
+              "library_import"
+            ],
+            "title": "Id",
+            "type": "string"
+          },
+          "models": {
+            "description": "Empty for an operation without a model",
+            "items": {
+              "$ref": "#/components/schemas/OperationModel"
+            },
+            "title": "Models",
+            "type": "array"
+          },
+          "params": {
+            "additionalProperties": true,
+            "description": "JSON Schema of `params`",
+            "title": "Params",
+            "type": "object"
+          },
+          "ready": {
+            "title": "Ready",
+            "type": "boolean"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why it is not ready",
+            "title": "Reason"
+          },
+          "summary": {
+            "title": "Summary",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "summary",
+          "params",
+          "ready",
+          "models"
+        ],
+        "title": "Operation",
+        "type": "object"
+      },
+      "OperationModel": {
+        "description": "A model an operation can use.",
+        "properties": {
+          "default": {
+            "title": "Default",
+            "type": "boolean"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "limits": {
+            "$ref": "#/components/schemas/Limits"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "ready": {
+            "title": "Ready",
+            "type": "boolean"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why it is not ready",
+            "title": "Reason"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "default",
+          "ready",
+          "limits"
+        ],
+        "title": "OperationModel",
+        "type": "object"
+      },
+      "Operations": {
+        "description": "Everything a job can do.",
+        "properties": {
+          "operations": {
+            "items": {
+              "$ref": "#/components/schemas/Operation"
+            },
+            "title": "Operations",
+            "type": "array"
+          }
+        },
+        "required": [
+          "operations"
+        ],
+        "title": "Operations",
+        "type": "object"
+      },
+      "Output": {
+        "description": "One finished file, described as the suite's manifest (opensuite.media-output/1) does.",
+        "properties": {
+          "asset": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Asset",
+            "type": "string"
+          },
+          "bytes": {
+            "title": "Bytes",
+            "type": "integer"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "music",
+              "sound_effect"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "links": {
+            "$ref": "#/components/schemas/Links"
+          },
+          "measured": {
+            "$ref": "#/components/schemas/Measured"
+          },
+          "media_type": {
+            "enum": [
+              "audio/flac",
+              "audio/wav",
+              "audio/mpeg",
+              "audio/ogg"
+            ],
+            "title": "Media Type",
+            "type": "string"
+          },
+          "origin": {
+            "discriminator": {
+              "mapping": {
+                "generated": "#/components/schemas/GeneratedOrigin",
+                "library": "#/components/schemas/LibraryOrigin"
+              },
+              "propertyName": "type"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/GeneratedOrigin"
+              },
+              {
+                "$ref": "#/components/schemas/LibraryOrigin"
+              }
+            ],
+            "title": "Origin"
+          },
+          "schema": {
+            "const": "opensuite.media-output/1",
+            "default": "opensuite.media-output/1",
+            "title": "Schema",
+            "type": "string"
+          },
+          "url": {
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "links",
+          "id",
+          "asset",
+          "url",
+          "media_type",
+          "bytes",
+          "origin",
+          "measured"
+        ],
+        "title": "Output",
+        "type": "object"
+      },
+      "Preferences": {
+        "description": "The present settings.",
+        "properties": {
+          "music_model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Default model; null: the registry's",
+            "title": "Music Model"
+          },
+          "show_noncommercial": {
+            "description": "List library items under an NC licence",
+            "title": "Show Noncommercial",
+            "type": "boolean"
+          },
+          "show_sharealike": {
+            "description": "List library items under an SA licence",
+            "title": "Show Sharealike",
+            "type": "boolean"
+          },
+          "sound_effect_model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Default model; null: the registry's",
+            "title": "Sound Effect Model"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/LibrarySourceState"
+            },
+            "title": "Sources",
+            "type": "array"
+          }
+        },
+        "required": [
+          "music_model",
+          "sound_effect_model",
+          "show_noncommercial",
+          "show_sharealike",
+          "sources"
+        ],
+        "title": "Preferences",
+        "type": "object"
+      },
+      "PreferencesChange": {
+        "additionalProperties": false,
+        "description": "A field left out stays as it is.",
+        "properties": {
+          "music_model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Music Model"
+          },
+          "show_noncommercial": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Show Noncommercial"
+          },
+          "show_sharealike": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Show Sharealike"
+          },
+          "sound_effect_model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sound Effect Model"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/LibrarySourceChange"
+            },
+            "maxItems": 2,
+            "title": "Sources",
+            "type": "array"
+          }
+        },
+        "title": "PreferencesChange",
+        "type": "object"
+      },
+      "Range": {
+        "description": "Both ends are allowed.",
+        "properties": {
+          "max": {
+            "title": "Max",
+            "type": "integer"
+          },
+          "min": {
+            "title": "Min",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "min",
+          "max"
+        ],
+        "title": "Range",
+        "type": "object"
+      },
+      "SessionStarted": {
+        "description": "A new session: the page's server keeps the token in a cookie.",
+        "properties": {
+          "max_age_s": {
+            "title": "Max Age S",
+            "type": "integer"
+          },
+          "token": {
+            "title": "Token",
+            "type": "string"
+          }
+        },
+        "required": [
+          "token",
+          "max_age_s"
+        ],
+        "title": "SessionStarted",
+        "type": "object"
+      },
+      "SessionState": {
+        "description": "What the page's server asks about a visitor.",
+        "properties": {
+          "required": {
+            "description": "A passphrase is set",
+            "title": "Required",
+            "type": "boolean"
+          },
+          "signed_in": {
+            "description": "True also when none is required",
+            "title": "Signed In",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "required",
+          "signed_in"
+        ],
+        "title": "SessionState",
+        "type": "object"
+      },
+      "SignInRequest": {
+        "additionalProperties": false,
+        "description": "The household passphrase.",
+        "properties": {
+          "passphrase": {
+            "format": "password",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Passphrase",
+            "type": "string",
+            "writeOnly": true
+          }
+        },
+        "required": [
+          "passphrase"
+        ],
+        "title": "SignInRequest",
+        "type": "object"
+      },
+      "SoundEffectDraftChange": {
+        "additionalProperties": false,
+        "description": "Replace the options of a sound effect draft.",
+        "properties": {
+          "operation": {
+            "const": "sound_effect",
+            "title": "Operation",
+            "type": "string"
+          },
+          "params": {
+            "$ref": "#/components/schemas/SoundEffectParams"
+          },
+          "version": {
+            "description": "The `version` of the copy this is based on",
+            "minimum": 1.0,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "version",
+          "operation",
+          "params"
+        ],
+        "title": "SoundEffectDraftChange",
+        "type": "object"
+      },
+      "SoundEffectDraftRequest": {
+        "additionalProperties": false,
+        "description": "Prepare a sound effect.",
+        "properties": {
+          "operation": {
+            "const": "sound_effect",
+            "title": "Operation",
+            "type": "string"
+          },
+          "params": {
+            "$ref": "#/components/schemas/SoundEffectParams"
+          },
+          "source": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DraftSource"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "operation",
+          "params"
+        ],
+        "title": "SoundEffectDraftRequest",
+        "type": "object"
+      },
+      "SoundEffectParams": {
+        "additionalProperties": false,
+        "description": "A sound described in words. The chosen model's own limits are narrower: see\n`/v1/operations`.",
+        "properties": {
+          "count": {
+            "default": 1,
+            "description": "How many variants",
+            "maximum": 4.0,
+            "minimum": 1.0,
+            "title": "Count",
+            "type": "integer"
+          },
+          "format": {
+            "default": "flac",
+            "enum": [
+              "flac",
+              "wav"
+            ],
+            "title": "Format",
+            "type": "string"
+          },
+          "loudness_lufs": {
+            "anyOf": [
+              {
+                "maximum": -9.0,
+                "minimum": -30.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Integrated loudness, EBU R 128. Default: the server's",
+            "title": "Loudness Lufs"
+          },
+          "model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Default: the operation's default model",
+            "title": "Model"
+          },
+          "prompt": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Prompt",
+            "type": "string"
+          },
+          "seconds": {
+            "exclusiveMinimum": 0.0,
+            "maximum": 600.0,
+            "title": "Seconds",
+            "type": "number"
+          },
+          "seed": {
+            "anyOf": [
+              {
+                "maximum": 4294967295.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Default: a random one",
+            "title": "Seed"
+          }
+        },
+        "required": [
+          "prompt",
+          "seconds"
+        ],
+        "title": "SoundEffectParams",
+        "type": "object"
+      },
+      "SoundEffectRequest": {
+        "additionalProperties": false,
+        "description": "Make a sound effect.",
+        "properties": {
+          "operation": {
+            "const": "sound_effect",
+            "title": "Operation",
+            "type": "string"
+          },
+          "params": {
+            "$ref": "#/components/schemas/SoundEffectParams"
+          },
+          "wait_s": {
+            "default": 0,
+            "description": "Answer the finished job if it ends by then",
+            "maximum": 120.0,
+            "minimum": 0.0,
+            "title": "Wait S",
+            "type": "number"
+          }
+        },
+        "required": [
+          "operation",
+          "params"
+        ],
+        "title": "SoundEffectRequest",
+        "type": "object"
+      },
+      "StatusFeed": {
+        "description": "Every model of the registry.",
+        "properties": {
+          "models": {
+            "items": {
+              "$ref": "#/components/schemas/FeedModel"
+            },
+            "title": "Models",
+            "type": "array"
+          },
+          "pools": {
+            "items": {
+              "$ref": "#/components/schemas/FeedPool"
+            },
+            "title": "Pools",
+            "type": "array"
+          },
+          "updated_at": {
+            "title": "Updated At",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "updated_at",
+          "pools",
+          "models"
+        ],
+        "title": "StatusFeed",
+        "type": "object"
+      },
+      "Storage": {
+        "description": "The space the files use.",
+        "properties": {
+          "free_bytes": {
+            "title": "Free Bytes",
+            "type": "integer"
+          },
+          "outputs": {
+            "description": "How many files",
+            "title": "Outputs",
+            "type": "integer"
+          },
+          "outputs_bytes": {
+            "title": "Outputs Bytes",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "outputs",
+          "outputs_bytes",
+          "free_bytes"
+        ],
+        "title": "Storage",
+        "type": "object"
+      }
+    },
+    "securitySchemes": {
+      "HTTPBearer": {
+        "description": "The token in secrets/api_token",
+        "scheme": "bearer",
+        "type": "http"
+      },
+      "PageKey": {
+        "description": "The key in secrets/page_token, which only the web page's server has",
+        "in": "header",
+        "name": "X-OpenSoundRoom-Page",
+        "type": "apiKey"
+      }
+    }
+  },
+  "info": {
+    "title": "OpenSoundRoom",
+    "version": "0.1.0"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/api/drafts": {
+      "get": {
+        "description": "The drafts that wait for a yes, newest first.",
+        "operationId": "list_drafts",
+        "parameters": [
+          {
+            "description": "`next_cursor` of the page before",
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 512,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "`next_cursor` of the page before",
+              "title": "Cursor"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 30,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DraftPage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Drafts",
+        "tags": [
+          "page"
+        ]
+      }
+    },
+    "/api/jobs": {
+      "get": {
+        "description": "The history, newest first, with what was asked.",
+        "operationId": "list_jobs",
+        "parameters": [
+          {
+            "description": "`next_cursor` of the page before",
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 512,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "`next_cursor` of the page before",
+              "title": "Cursor"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 30,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "operation",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "music",
+                    "sound_effect",
+                    "library_import"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Operation"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "queued",
+                    "running",
+                    "cancelling",
+                    "succeeded",
+                    "failed",
+                    "cancelled"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobPage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Jobs",
+        "tags": [
+          "page"
+        ]
+      }
+    },
+    "/api/jobs/{job_id}": {
+      "delete": {
+        "description": "Remove an ended job, its prompt and its files.",
+        "operationId": "delete_job",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "job_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Job Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Delete Job",
+        "tags": [
+          "page"
+        ]
+      },
+      "get": {
+        "description": "One job of the history, for a link to it.",
+        "operationId": "read_history_job",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "job_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Job Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HistoryJob"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Read History Job",
+        "tags": [
+          "page"
+        ]
+      }
+    },
+    "/api/models": {
+      "get": {
+        "description": "Every model with its licence, limits and download.",
+        "operationId": "list_models",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Models"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Models",
+        "tags": [
+          "page"
+        ]
+      }
+    },
+    "/api/models/{model_id}/download": {
+      "post": {
+        "description": "Download a model; 409 `licence_not_accepted` until its licence is accepted.",
+        "operationId": "start_download",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "model_id",
+            "required": true,
+            "schema": {
+              "title": "Model Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Download"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          },
+          "507": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Insufficient Storage"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Start Download",
+        "tags": [
+          "page"
+        ]
+      }
+    },
+    "/api/models/{model_id}/download/cancel": {
+      "post": {
+        "description": "Stop a download. The next one goes on from there.",
+        "operationId": "cancel_download",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "model_id",
+            "required": true,
+            "schema": {
+              "title": "Model Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Download"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Cancel Download",
+        "tags": [
+          "page"
+        ]
+      }
+    },
+    "/api/models/{model_id}/licence": {
+      "get": {
+        "description": "The licence text to read before accepting it.",
+        "operationId": "read_licence",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "model_id",
+            "required": true,
+            "schema": {
+              "title": "Model Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LicenceText"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Read Licence",
+        "tags": [
+          "page"
+        ]
+      },
+      "post": {
+        "description": "Accept the text with this hash; 409 `licence_changed` when it is no longer the text.",
+        "operationId": "accept_licence",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "model_id",
+            "required": true,
+            "schema": {
+              "title": "Model Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LicenceAcceptance"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModelInfo"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Accept Licence",
+        "tags": [
+          "page"
+        ]
+      }
+    },
+    "/api/session": {
+      "delete": {
+        "description": "Sign out.",
+        "operationId": "end_session",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-OpenSoundRoom-Session",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Opensoundroom-Session"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "End Session",
+        "tags": [
+          "page"
+        ]
+      },
+      "get": {
+        "description": "Whether a passphrase is set, and whether this session is one of it.",
+        "operationId": "read_session",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-OpenSoundRoom-Session",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Opensoundroom-Session"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionState"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Read Session",
+        "tags": [
+          "page"
+        ]
+      },
+      "post": {
+        "description": "A session for the right passphrase. `client` is the visitor's address, for the limits.",
+        "operationId": "start_session",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-OpenSoundRoom-Client",
+            "required": false,
+            "schema": {
+              "default": "",
+              "title": "X-Opensoundroom-Client",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SignInRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionStarted"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Start Session",
+        "tags": [
+          "page"
+        ]
+      }
+    },
+    "/api/settings": {
+      "get": {
+        "description": "The settings. A library key is only ever said to be set or not.",
+        "operationId": "read_settings",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Preferences"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Read Settings",
+        "tags": [
+          "page"
+        ]
+      },
+      "patch": {
+        "description": "Change the fields that are sent.",
+        "operationId": "change_settings",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PreferencesChange"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Preferences"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Change Settings",
+        "tags": [
+          "page"
+        ]
+      }
+    },
+    "/api/storage": {
+      "get": {
+        "description": "The space the files use.",
+        "operationId": "read_storage",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Storage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Read Storage",
+        "tags": [
+          "page"
+        ]
+      }
+    },
+    "/health": {
+      "get": {
+        "description": "The process is up.",
+        "operationId": "health",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Health"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Health",
+        "tags": [
+          "health"
+        ]
+      }
+    },
+    "/ready": {
+      "get": {
+        "description": "503 until the database, Redis and the folder of the outputs answer.",
+        "operationId": "ready",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Health"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Ready",
+        "tags": [
+          "health"
+        ]
+      }
+    },
+    "/v1/drafts": {
+      "post": {
+        "description": "Prepare a job for a person to approve. Nothing is queued.",
+        "operationId": "create_draft",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "discriminator": {
+                  "mapping": {
+                    "music": "#/components/schemas/MusicDraftRequest",
+                    "sound_effect": "#/components/schemas/SoundEffectDraftRequest"
+                  },
+                  "propertyName": "operation"
+                },
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/MusicDraftRequest"
+                  },
+                  {
+                    "$ref": "#/components/schemas/SoundEffectDraftRequest"
+                  }
+                ],
+                "title": "Request"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Draft"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Create Draft",
+        "tags": [
+          "v1"
+        ]
+      }
+    },
+    "/v1/drafts/{draft_id}": {
+      "delete": {
+        "description": "Discard an unapproved draft.",
+        "operationId": "discard_draft",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "draft_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Draft Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Discard Draft",
+        "tags": [
+          "v1"
+        ]
+      },
+      "get": {
+        "description": "A draft as it is now, with its job once it is approved.",
+        "operationId": "read_draft",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "draft_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Draft Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Draft"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Read Draft",
+        "tags": [
+          "v1"
+        ]
+      },
+      "patch": {
+        "description": "Replace the options; 409 `draft_changed` when `version` is no longer the draft's.",
+        "operationId": "change_draft",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "draft_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Draft Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "discriminator": {
+                  "mapping": {
+                    "music": "#/components/schemas/MusicDraftChange",
+                    "sound_effect": "#/components/schemas/SoundEffectDraftChange"
+                  },
+                  "propertyName": "operation"
+                },
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/MusicDraftChange"
+                  },
+                  {
+                    "$ref": "#/components/schemas/SoundEffectDraftChange"
+                  }
+                ],
+                "title": "Change"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Draft"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Change Draft",
+        "tags": [
+          "v1"
+        ]
+      }
+    },
+    "/v1/drafts/{draft_id}/approve": {
+      "post": {
+        "description": "Queue the job, once. Only the app's own page can: the access token alone is 403\n`page_only`.",
+        "operationId": "approve_draft",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "draft_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Draft Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DraftApproval"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Draft"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          },
+          {
+            "PageKey": []
+          }
+        ],
+        "summary": "Approve Draft",
+        "tags": [
+          "v1"
+        ]
+      }
+    },
+    "/v1/jobs": {
+      "post": {
+        "description": "Queue a job. The same `Idempotency-Key` with the same body answers the same job, with\nanother body 409. A full queue is 429 with `Retry-After`.",
+        "operationId": "submit_job",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "idempotency-key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 200,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "discriminator": {
+                  "mapping": {
+                    "library_import": "#/components/schemas/LibraryImportRequest",
+                    "music": "#/components/schemas/MusicRequest",
+                    "sound_effect": "#/components/schemas/SoundEffectRequest"
+                  },
+                  "propertyName": "operation"
+                },
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/MusicRequest"
+                  },
+                  {
+                    "$ref": "#/components/schemas/SoundEffectRequest"
+                  },
+                  {
+                    "$ref": "#/components/schemas/LibraryImportRequest"
+                  }
+                ],
+                "title": "Request"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Job"
+                }
+              }
+            },
+            "description": "The job ended within `wait_s`"
+          },
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobAccepted",
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/JobAccepted"
+                    },
+                    {
+                      "$ref": "#/components/schemas/Job"
+                    }
+                  ],
+                  "title": "Response Submit Job"
+                }
+              }
+            },
+            "description": "The job is queued"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Submit Job",
+        "tags": [
+          "v1"
+        ]
+      }
+    },
+    "/v1/jobs/{job_id}": {
+      "get": {
+        "description": "A job as it is now.",
+        "operationId": "read_job",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "job_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Job Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Job"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Read Job",
+        "tags": [
+          "v1"
+        ]
+      }
+    },
+    "/v1/jobs/{job_id}/cancel": {
+      "post": {
+        "description": "End a job. A queued one ends at once, a running one is `cancelling` until its process has\nended; an ended job stays as it is.",
+        "operationId": "cancel_job",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "job_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Job Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Job"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Cancel Job",
+        "tags": [
+          "v1"
+        ]
+      }
+    },
+    "/v1/library/search": {
+      "get": {
+        "description": "Search one library. The words are sent to that service.",
+        "operationId": "search_library",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "q",
+            "required": true,
+            "schema": {
+              "maxLength": 200,
+              "minLength": 1,
+              "title": "Q",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "kind",
+            "required": false,
+            "schema": {
+              "default": "music",
+              "enum": [
+                "music",
+                "sound_effect"
+              ],
+              "title": "Kind",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "source",
+            "required": false,
+            "schema": {
+              "default": "openverse",
+              "enum": [
+                "openverse",
+                "freesound"
+              ],
+              "title": "Source",
+              "type": "string"
+            }
+          },
+          {
+            "description": "`next_cursor` of the page before",
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 512,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "`next_cursor` of the page before",
+              "title": "Cursor"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "maximum": 50,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LibraryPage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Search Library",
+        "tags": [
+          "v1"
+        ]
+      }
+    },
+    "/v1/operations": {
+      "get": {
+        "description": "What a job can do: the parameters, the models with their limits, and why one is off.",
+        "operationId": "list_operations",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Operations"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Operations",
+        "tags": [
+          "v1"
+        ]
+      }
+    },
+    "/v1/outputs/{output_id}": {
+      "get": {
+        "description": "A finished file, whole or in part.",
+        "operationId": "read_output",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "output_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Output Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "audio/*": {
+                "schema": {
+                  "format": "binary",
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "206": {
+            "description": "The part a `Range` header asked for"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "416": {
+            "description": "The `Range` header is outside the file"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Read Output",
+        "tags": [
+          "v1"
+        ]
+      }
+    },
+    "/v1/status": {
+      "get": {
+        "description": "The state, licence and limits of every model, for a gateway.",
+        "operationId": "read_status",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StatusFeed"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Read Status",
+        "tags": [
+          "v1"
+        ]
+      }
+    }
+  }
+}

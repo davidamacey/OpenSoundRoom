@@ -1,0 +1,27 @@
+# Behind the household's sign-in gate: add this file to COMPOSE_FILE in .env and set ORIGIN to the
+# address the gate serves. The gate's owner first runs its add-app command for opensoundroom, which
+# makes the network. Keep OPENSOUNDROOM_BIND on 127.0.0.1: then the gate is the only way to the page
+# from elsewhere. With a page passphrase as well, everybody behind the gate shares one count of wrong
+# tries, unless web's ADDRESS_HEADER names the header in which your gate passes the client's address.
+# Provenance: the shape of OpenPapers' docker-compose.gate.yaml (commit 18bf766).
+
+services:
+  api:
+    networks:
+      default:
+        aliases: [opensoundroom-api]
+
+  web:
+    environment:
+      # Not `api`: another app on the gate's network may answer to that name, and would be sent the token.
+      OPENSOUNDROOM_API_URL: http://opensoundroom-api:8000
+    networks:
+      default: {}
+      gate:
+        aliases: [opensoundroom-web]
+
+networks:
+  gate:
+    # One internal network per app, which the gate's proxy joins; only web is on it.
+    name: gate_opensoundroom
+    external: true

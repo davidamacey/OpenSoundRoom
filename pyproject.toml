@@ -1,0 +1,55 @@
+# Tool configuration copied from OpenPapers' pyproject.toml (commit 18bf766).
+[project]
+name = "opensoundroom"
+version = "0.1.0"
+description = "Local music and sound effects for a home server"
+license = "AGPL-3.0-or-later"
+requires-python = ">=3.12"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "SIM", "ASYNC", "RUF", "PL", "PT"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["PLR2004"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["opensoundroom", "conftest", "fake_ace_step", "fake_api", "model_store", "tone"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+files = ["backend/opensoundroom", "backend/alembic", "scripts", "tests"]
+mypy_path = "backend:scripts/guards:tests/fakes:tests:tests/db"
+# The guards are the claude-setup kit's own files, copied as they are (standards_drift.py).
+exclude = ["^scripts/guards/"]
+explicit_package_bases = true
+plugins = ["pydantic.mypy"]
+
+# A venv made before the pin lacks it; with it installed its own types are used.
+[[tool.mypy.overrides]]
+module = "huggingface_hub"
+ignore_missing_imports = true
+
+# Installed only in the effects model's own environment, where engines/moss_runner.py runs.
+[[tool.mypy.overrides]]
+module = ["moss_soundeffect_v2", "soundfile", "torch"]
+ignore_missing_imports = true
+
+[tool.bandit]
+exclude_dirs = ["tests", ".venv", "frontend/node_modules"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests/unit", "tests/contract"]
+pythonpath = ["backend", "tests/fakes"]
+addopts = "--strict-markers"
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+timeout = 60
+markers = [
+    "db: needs a PostgreSQL (MIGRATION_TEST_URL)",
+    "gpu: needs a booked graphics card and downloaded models",
+]

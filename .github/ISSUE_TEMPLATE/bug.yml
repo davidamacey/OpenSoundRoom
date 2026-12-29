@@ -1,0 +1,27 @@
+name: Bug report
+description: Something did not work as expected
+labels: [bug]
+body:
+  - type: textarea
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Steps to see it again
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Status and log
+      description: >-
+        From ./opensoundroom.sh status and ./opensoundroom.sh logs SERVICE. Remove addresses, tokens and
+        anything private.
+      render: text
+  - type: input
+    attributes:
+      label: System
+      placeholder: commit, Linux distribution, graphics card and its memory
+    validations:
+      required: true

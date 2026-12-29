@@ -1,0 +1,8 @@
+# The project's rules at the kit's line length: these files come from claude-setup, which formats
+# at 120 columns, and stay comparable with it.
+extend = "../../pyproject.toml"
+line-length = 120
+
+[lint]
+# The kit's files are copied as they are; these two findings are in its copy.
+extend-ignore = ["PLR2004", "PLW2901"]

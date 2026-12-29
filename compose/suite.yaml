@@ -1,0 +1,27 @@
+# Puts the API and the web page on the suite's shared network, where Hearth and OpenSuite's status check
+# reach them by name: http://opensoundroom-api:8000 and http://opensoundroom-web:3000/healthz. The
+# published ports are unchanged, and every API route but /health and /ready still needs the token.
+# In .env: COMPOSE_FILE=docker-compose.yaml:compose/suite.yaml and SUITE_NETWORK.
+# Provenance: the shape of OpenUpscale's docker-compose.suite.yaml.
+
+services:
+  api:
+    networks:
+      default:
+        aliases: [opensoundroom-api]
+      suite:
+        aliases: [opensoundroom-api]
+
+  web:
+    environment:
+      # Not `api`: another app on a shared network may answer to that name, and would be sent the token.
+      OPENSOUNDROOM_API_URL: http://opensoundroom-api:8000
+    networks:
+      default: {}
+      suite:
+        aliases: [opensoundroom-web]
+
+networks:
+  suite:
+    external: true
+    name: ${SUITE_NETWORK:?set SUITE_NETWORK in .env}

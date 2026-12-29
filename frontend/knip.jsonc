@@ -1,0 +1,5 @@
+{
+  // Provenance: copied from OpenPapers' frontend/knip.jsonc (commit 18bf766).
+  // SvelteKit reads src/env.ts by name; knip 6.57.0 does not know that yet.
+  "entry": ["src/env.ts"]
+}

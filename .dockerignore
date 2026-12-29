@@ -1,0 +1,14 @@
+# The api and worker images are built from the repository root: nothing goes in unless named here.
+*
+!ATTRIBUTION.md
+!LICENSE
+!NOTICE
+!backend/requirements/api.lock
+!backend/requirements/moss.lock
+!backend/alembic.ini
+!backend/alembic/
+!backend/opensoundroom/
+!configs/
+!models/licences/
+**/__pycache__
+**/*.pyc

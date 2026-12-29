@@ -1,0 +1,112 @@
+@import '@fontsource-variable/schibsted-grotesk';
+
+:root {
+  /* The green of a felt-lined studio; the yellow of leader tape is kept for what plays */
+  --room: #12302b;
+  --room-text: #f1f5ec;
+  --room-soft: #b4cdc2;
+  --room-accent: #ffd447;
+
+  --ifm-font-family-base: 'Schibsted Grotesk Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --ifm-color-primary: #0b6b57;
+  --ifm-color-primary-dark: #0a604e;
+  --ifm-color-primary-darker: #095b4a;
+  --ifm-color-primary-darkest: #084b3d;
+  --ifm-color-primary-light: #0c7660;
+  --ifm-color-primary-lighter: #0d7b64;
+  --ifm-color-primary-lightest: #0e8b71;
+  --ifm-code-font-size: 90%;
+  --ifm-heading-font-weight: 750;
+  --ifm-navbar-shadow: none;
+  --band-background: #eef4ee;
+  --doc-sidebar-width: 270px !important;
+}
+
+[data-theme='dark'] {
+  --ifm-color-primary: #7fd6b8;
+  --ifm-color-primary-dark: #62cda8;
+  --ifm-color-primary-darker: #53c8a0;
+  --ifm-color-primary-darkest: #38af86;
+  --ifm-color-primary-light: #9cdfc8;
+  --ifm-color-primary-lighter: #abe4d0;
+  --ifm-color-primary-lightest: #d6f2e8;
+  --ifm-background-color: #0c1715;
+  --ifm-background-surface-color: #11201d;
+  --band-background: #11201d;
+}
+
+.navbar {
+  border-bottom: 1px solid var(--ifm-color-emphasis-200);
+}
+
+[class*='announcementBar'] .close {
+  color: inherit;
+}
+
+.footer--dark {
+  --ifm-footer-background-color: #12302b;
+}
+
+/* Docs pages: one steady measure for text, tables, and code */
+.markdown {
+  --ifm-h1-font-size: 2.4rem;
+  --ifm-h2-font-size: 1.55rem;
+  --ifm-h3-font-size: 1.15rem;
+  --ifm-h1-vertical-rhythm-bottom: 1;
+  --ifm-h2-vertical-rhythm-top: 1.8;
+  --ifm-h2-vertical-rhythm-bottom: 0.7;
+  --ifm-h3-vertical-rhythm-top: 1.4;
+  --ifm-h3-vertical-rhythm-bottom: 0.4;
+  max-width: 50rem;
+  line-height: 1.65;
+}
+
+.markdown h1,
+.markdown h2 {
+  letter-spacing: -0.02em;
+}
+
+.markdown table {
+  display: table;
+  width: 100%;
+  font-size: 0.94rem;
+}
+
+.markdown th,
+.markdown td {
+  border-width: 0 0 1px;
+  text-align: left;
+  vertical-align: top;
+}
+
+.markdown thead tr,
+.markdown tr:nth-child(2n) {
+  background: none;
+}
+
+.markdown img {
+  border: 1px solid var(--ifm-color-emphasis-300);
+  border-radius: 8px;
+}
+
+.pagination-nav,
+.theme-doc-footer {
+  max-width: 50rem;
+}
+
+.markdown p code,
+.markdown li code {
+  white-space: nowrap;
+}
+
+@media (max-width: 996px) {
+  .markdown table {
+    display: block;
+    overflow-x: auto;
+  }
+
+  .markdown p code,
+  .markdown li code {
+    white-space: normal;
+  }
+}

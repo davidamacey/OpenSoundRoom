@@ -1,0 +1,6 @@
+# Parity ledger: one row per deleted or renamed test. <test id><TAB><replacement id or reason>
+tests/unit/test_runner.py::test_a_quiet_sound_keeps_its_level	tests/unit/test_runner.py::test_every_sound_is_brought_to_the_same_loudness
+tests/unit/test_runner.py::test_a_sound_above_full_scale_is_turned_down_and_not_clipped	tests/unit/test_runner.py::test_every_sound_is_brought_to_the_same_loudness
+tests/unit/test_tier_matrix.py::test_a_tier_the_wave_runs_passes	tests/unit/test_tier_matrix.py::test_the_wave_runs_the_tier
+tests/unit/test_tier_matrix.py::test_a_tier_the_wave_does_not_run_fails	tests/unit/test_tier_matrix.py::test_the_wave_runs_the_tier
+tests/unit/test_api.py::test_a_service_that_is_not_built_answers_not_ready	tests/unit/test_api.py::test_a_part_that_is_not_ready_says_when_to_try_again

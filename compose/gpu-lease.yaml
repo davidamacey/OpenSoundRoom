@@ -1,0 +1,24 @@
+# Share the cards with the suite's other apps through its gpu-lease tool (open-suite
+# tools/gpu-lease): the model workers then ask it for a card before they load a model, and leave a
+# card that another app reserves. Without this file they only keep off one another with a Redis lock.
+# In .env: COMPOSE_FILE=docker-compose.yaml:compose/gpu-lease.yaml, GPU_LEASE_TOOL_DIR and
+# GPU_LEASE_STATE_DIR. Both folders are the tool's own; run its `init` on the host once.
+
+x-lease: &lease
+  environment:
+    GPU_LEASE_DIR: /var/lib/gpu-lease
+  volumes:
+    - type: bind
+      source: ${GPU_LEASE_TOOL_DIR:?set GPU_LEASE_TOOL_DIR in .env}
+      target: /opt/gpu-lease
+      read_only: true
+      bind: { create_host_path: false }
+    # The directory, never a single file: the tool replaces its files.
+    - type: bind
+      source: ${GPU_LEASE_STATE_DIR:?set GPU_LEASE_STATE_DIR in .env}
+      target: /var/lib/gpu-lease
+      bind: { create_host_path: false }
+
+services:
+  worker-music: *lease
+  worker-effects: *lease

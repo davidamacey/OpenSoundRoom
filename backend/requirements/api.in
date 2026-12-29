@@ -1,0 +1,22 @@
+# The API, the migrations and the Celery workers that run no model themselves (worker-io,
+# downloader). No torch here: each model family has its own image and its own lock.
+# Pins shared with OpenPapers' backend/requirements.txt (commit 18bf766).
+# Lock again after a change: scripts/lock-requirements.sh
+fastapi==0.168.4
+uvicorn==0.58.0
+pydantic==2.14.4
+pydantic-settings==2.16.4
+httpx==0.29.0
+pyyaml==6.0.5
+# SQLAlchemy 2.1 installs greenlet only with the asyncio extra.
+sqlalchemy[asyncio]==2.1.10
+alembic==1.20.1
+psycopg[binary]==3.3.11
+celery==5.7.0
+redis==7.4.1
+# The model downloads (registry/hub.py).
+huggingface_hub==2.8.0
+# The page's optional sign-in: the passphrase's hash and the limit of tries.
+# Pins shared with OpenUpscale's backend/requirements.txt.
+argon2-cffi==25.1.0
+limits==5.8.0

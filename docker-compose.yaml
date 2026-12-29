@@ -1,0 +1,339 @@
+name: opensoundroom
+
+# Non-secret settings come from .env (every variable is in .env.example), secrets from files in
+# ./secrets (scripts/make_secrets.sh). ./setup-opensoundroom.sh makes both. Only `web` may listen
+# beyond this server. The model workers (profile `gpu`, which the setup switches on when the server
+# has an NVIDIA card) have no network to the outside (docs/design/00_plan.md section 4).
+# Provenance: the anchors and the services are OpenPapers' docker-compose.yaml (commit 18bf766).
+
+x-logging: &logging
+  driver: json-file
+  options: { max-size: 10m, max-file: "3" }
+
+x-service: &service
+  restart: unless-stopped
+  read_only: true
+  tmpfs: [/tmp]
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  logging: *logging
+
+# The API and the migration step: one image, different commands.
+x-backend: &backend
+  <<: *service
+  image: opensoundroom-api:dev
+  # The secret files are mode 600 and owned by whoever ran the setup: the containers read them as
+  # that user. Never 0.
+  user: "${OPENSOUNDROOM_UID:-1000}:${OPENSOUNDROOM_GID:-1000}"
+  env_file:
+    - { path: .env, required: false }
+  environment:
+    # Paths and names inside the containers; these win over .env.
+    OPENSOUNDROOM_OUTPUT_DIR: /outputs
+    OPENSOUNDROOM_MODELS_DIR: /models
+    # Not the bare service names: a shared network may have a `postgres` or `redis` of its own.
+    OPENSOUNDROOM_DB_HOST: opensoundroom-postgres
+    OPENSOUNDROOM_REDIS_URL: redis://opensoundroom-redis:6379/0
+
+# A model worker: one Celery worker that starts its model server as a child process on the card it
+# holds a lease for. It reads the model store and writes the finished files.
+x-gpu-worker: &gpu-worker
+  <<: *backend
+  profiles: [gpu]
+  # The child processes' orphans are reaped.
+  init: true
+  secrets: [db_password]
+  # Only the database and the queue: no route out of this server.
+  networks: [backend]
+  deploy:
+    resources:
+      reservations:
+        devices: [{ driver: nvidia, count: all, capabilities: [gpu, utility] }]
+  depends_on:
+    migrate: { condition: service_completed_successfully }
+    redis: { condition: service_healthy }
+  stop_grace_period: 60s
+  mem_limit: 48g
+  cpus: 8
+  pids_limit: 2048
+  shm_size: 2g
+
+services:
+  postgres:
+    <<: *service
+    build: ./docker/postgres
+    image: opensoundroom-postgres:dev
+    environment:
+      POSTGRES_USER: opensoundroom
+      POSTGRES_DB: opensoundroom
+      POSTGRES_PASSWORD_FILE: /run/secrets/db_password
+    secrets: [db_password]
+    # The entrypoint starts as root to own the data folder, then runs the server as `postgres`.
+    cap_add: [CHOWN, DAC_OVERRIDE, FOWNER, SETGID, SETUID]
+    tmpfs: [/tmp, /var/run/postgresql]
+    volumes: ["opensoundroom_pgdata:/var/lib/postgresql"]
+    networks:
+      default:
+        aliases: [opensoundroom-postgres]
+      backend:
+        aliases: [opensoundroom-postgres]
+    healthcheck:
+      # Over TCP: the server that only initialises a new data folder listens on the socket alone.
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "opensoundroom", "-d", "opensoundroom"]
+      interval: 10s
+      timeout: 5s
+      start_period: 60s
+      start_interval: 2s
+      retries: 5
+    stop_grace_period: 60s
+    mem_limit: 1g
+    cpus: 2
+    pids_limit: 256
+
+  redis:
+    <<: *service
+    image: redis:8.12.2-alpine@sha256:7c001f908c1ff6b7cb87fabf75dce17abea4de0f4a4a1e26d94a43a7c2a4ddb2
+    user: redis
+    # Nothing is kept on disk: the jobs are rows in PostgreSQL and are queued again after a restart.
+    command:
+      - redis-server
+      - --save
+      - ""
+      - --appendonly
+      - "no"
+      - --maxmemory
+      - 128mb
+      - --maxmemory-policy
+      - noeviction
+    tmpfs: [/tmp, /data]
+    networks:
+      default:
+        aliases: [opensoundroom-redis]
+      backend:
+        aliases: [opensoundroom-redis]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      start_interval: 1s
+      start_period: 10s
+      retries: 5
+    mem_limit: 256m
+    cpus: 1
+    pids_limit: 128
+
+  migrate:
+    <<: *backend
+    # `api` builds the image; the other backend services only use it.
+    pull_policy: never
+    command: ["alembic", "upgrade", "head"]
+    restart: "no"
+    # It needs the database password and nothing else.
+    secrets: [db_password]
+    healthcheck: { disable: true }
+    depends_on:
+      postgres: { condition: service_healthy }
+    mem_limit: 512m
+    cpus: 1
+    pids_limit: 128
+
+  api:
+    <<: *backend
+    build:
+      context: .
+      dockerfile: docker/api/Dockerfile
+      target: runtime
+    ports: ["127.0.0.1:5774:8000"]
+    secrets: [db_password, api_token, page_token, page_passphrase_argon2]
+    # The setup checks that a folder of the host exists: Docker would create a missing one as root.
+    volumes:
+      - "${OPENSOUNDROOM_OUTPUT_DIR:-opensoundroom_outputs}:/outputs"
+      # This app's part of the model store. The API only reads it; the downloader is its one writer.
+      - type: bind
+        source: ${OPENSOUNDROOM_MODELS_DIR:-./models}/sound
+        target: /models
+        read_only: true
+        bind: { create_host_path: false }
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+    mem_limit: 1g
+    cpus: 2
+    pids_limit: 256
+
+  # The one writer of the model store, and with worker-io the only worker that reaches the internet.
+  # It runs a download the API queued, after its licence was accepted.
+  downloader:
+    <<: *backend
+    pull_policy: never
+    command: ["celery", "-A", "opensoundroom.workers.app", "worker", "-Q", "download", "-n", "downloader@%h"]
+    secrets: [db_password, hf_token]
+    volumes:
+      - type: bind
+        source: ${OPENSOUNDROOM_MODELS_DIR:-./models}/sound
+        target: /models
+        bind: { create_host_path: false }
+    # The image's check asks the API's port.
+    healthcheck:
+      test: ["CMD-SHELL", "celery -A opensoundroom.workers.app inspect ping -d downloader@$$HOSTNAME -t 5"]
+      interval: 60s
+      timeout: 15s
+      start_period: 30s
+      start_interval: 5s
+      retries: 3
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+    # A file being fetched ends with the worker; the next try goes on from it.
+    stop_grace_period: 30s
+    mem_limit: 2g
+    cpus: 2
+    pids_limit: 256
+
+  # The jobs that need no card (library imports) and, as the only scheduler (-B), the sweep that takes
+  # back the jobs of a worker that is gone and wakes the queues where a job waits. Run one of it.
+  worker-io:
+    <<: *backend
+    # The API's image with FFmpeg, which reads an imported file.
+    build:
+      context: .
+      dockerfile: docker/api/Dockerfile
+      target: io
+    image: opensoundroom-io:dev
+    command:
+      - celery
+      - -A
+      - opensoundroom.workers.app
+      - worker
+      - -Q
+      - io,upkeep
+      - -B
+      # The schedule's file: the image is read-only.
+      - -s
+      - /tmp/celerybeat-schedule
+      - -n
+      - worker-io@%h
+    secrets: [db_password]
+    volumes:
+      - "${OPENSOUNDROOM_OUTPUT_DIR:-opensoundroom_outputs}:/outputs"
+    healthcheck:
+      test: ["CMD-SHELL", "celery -A opensoundroom.workers.app inspect ping -d worker-io@$$HOSTNAME -t 5"]
+      interval: 60s
+      timeout: 15s
+      start_period: 30s
+      start_interval: 5s
+      retries: 3
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+    stop_grace_period: 30s
+    mem_limit: 1g
+    cpus: 2
+    pids_limit: 256
+
+  worker-music:
+    <<: *gpu-worker
+    build:
+      context: .
+      dockerfile: docker/worker-music/Dockerfile
+    image: opensoundroom-worker-music:dev
+    command: ["celery", "-A", "opensoundroom.workers.app", "worker", "-Q", "gpu.music", "-n", "worker-music@%h"]
+    healthcheck:
+      test: ["CMD-SHELL", "celery -A opensoundroom.workers.app inspect ping -d worker-music@$$HOSTNAME -t 5"]
+      interval: 60s
+      timeout: 15s
+      start_period: 30s
+      start_interval: 5s
+      retries: 3
+    # The model server writes here; `exec` for the code it loads from its cache.
+    tmpfs:
+      - /tmp:size=4g,mode=1777
+      - /opt/ace/checkpoints:size=1g,mode=1777
+      - /opt/ace/.cache:size=8g,mode=1777,exec
+      - /opt/ace/gradio_outputs:size=4g,mode=1777
+    volumes:
+      - "${OPENSOUNDROOM_OUTPUT_DIR:-opensoundroom_outputs}:/outputs"
+      - type: bind
+        source: ${OPENSOUNDROOM_MODELS_DIR:-./models}/sound
+        target: /models
+        read_only: true
+        bind: { create_host_path: false }
+
+  worker-effects:
+    <<: *gpu-worker
+    build:
+      context: .
+      dockerfile: docker/worker-effects/Dockerfile
+    image: opensoundroom-worker-effects:dev
+    command: ["celery", "-A", "opensoundroom.workers.app", "worker", "-Q", "gpu.effects", "-n", "worker-effects@%h"]
+    healthcheck:
+      test: ["CMD-SHELL", "celery -A opensoundroom.workers.app inspect ping -d worker-effects@$$HOSTNAME -t 5"]
+      interval: 60s
+      timeout: 15s
+      start_period: 30s
+      start_interval: 5s
+      retries: 3
+    tmpfs:
+      - /tmp:size=8g,mode=1777,exec
+    volumes:
+      - "${OPENSOUNDROOM_OUTPUT_DIR:-opensoundroom_outputs}:/outputs"
+      # The compiled model: kept, so only the first start compiles (several minutes).
+      - "${OPENSOUNDROOM_CACHE_DIR:-opensoundroom_cache}:/cache"
+      - type: bind
+        source: ${OPENSOUNDROOM_MODELS_DIR:-./models}/sound
+        target: /models
+        read_only: true
+        bind: { create_host_path: false }
+
+  web:
+    <<: *service
+    build: ./frontend
+    image: opensoundroom-web:dev
+    # It reads the token file as its owner.
+    user: "${OPENSOUNDROOM_UID:-1000}:${OPENSOUNDROOM_GID:-1000}"
+    ports: ["${OPENSOUNDROOM_BIND:-127.0.0.1}:5773:3000"]
+    environment:
+      OPENSOUNDROOM_API_URL: http://api:8000
+      OPENSOUNDROOM_API_TOKEN_FILE: /run/secrets/api_token
+      # Sent with an approval of a draft and nothing else.
+      OPENSOUNDROOM_PAGE_TOKEN_FILE: /run/secrets/page_token
+      # The address people type. SvelteKit refuses a form posted from any other origin.
+      ORIGIN: ${ORIGIN:-http://127.0.0.1:5773}
+    secrets: [api_token, page_token]
+    depends_on:
+      api: { condition: service_healthy }
+    mem_limit: 512m
+    cpus: 1
+    pids_limit: 256
+
+networks:
+  default: {}
+  # The model workers' network: it has no route to the outside.
+  backend:
+    internal: true
+
+volumes:
+  # `docker compose down -v` deletes them.
+  opensoundroom_pgdata:
+    name: opensoundroom_pgdata
+  # Used unless OPENSOUNDROOM_OUTPUT_DIR names a folder of the host.
+  opensoundroom_outputs:
+    name: opensoundroom_outputs
+  # Used unless OPENSOUNDROOM_CACHE_DIR names a folder of the host.
+  opensoundroom_cache:
+    name: opensoundroom_cache
+
+secrets:
+  db_password:
+    file: ${OPENSOUNDROOM_SECRETS_DIR:-./secrets}/db_password
+  api_token:
+    file: ${OPENSOUNDROOM_SECRETS_DIR:-./secrets}/api_token
+  # Only for the api and web: with it a draft can be approved.
+  page_token:
+    file: ${OPENSOUNDROOM_SECRETS_DIR:-./secrets}/page_token
+  # Empty unless the page asks for a passphrase (scripts/set_passphrase.sh).
+  page_passphrase_argon2:
+    file: ${OPENSOUNDROOM_SECRETS_DIR:-./secrets}/page_passphrase_argon2
+  # Empty unless a gated model is wanted.
+  hf_token:
+    file: ${OPENSOUNDROOM_SECRETS_DIR:-./secrets}/hf_token

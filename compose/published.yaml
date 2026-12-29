@@ -1,0 +1,28 @@
+# Runs the images published on Docker Hub instead of building them here. `./opensoundroom.sh update`
+# then pulls. In .env: COMPOSE_FILE=docker-compose.yaml:compose/published.yaml, which
+# ./setup-opensoundroom.sh --published writes. OPENSOUNDROOM_VERSION names another version than the
+# one these files belong to.
+
+services:
+  postgres:
+    image: davidamacey/opensoundroom-postgres:${OPENSOUNDROOM_VERSION:-0.1.0}
+    build: !reset null
+  migrate:
+    image: davidamacey/opensoundroom-api:${OPENSOUNDROOM_VERSION:-0.1.0}
+  downloader:
+    image: davidamacey/opensoundroom-api:${OPENSOUNDROOM_VERSION:-0.1.0}
+  api:
+    image: davidamacey/opensoundroom-api:${OPENSOUNDROOM_VERSION:-0.1.0}
+    build: !reset null
+  worker-io:
+    image: davidamacey/opensoundroom-io:${OPENSOUNDROOM_VERSION:-0.1.0}
+    build: !reset null
+  worker-music:
+    image: davidamacey/opensoundroom-worker-music:${OPENSOUNDROOM_VERSION:-0.1.0}
+    build: !reset null
+  worker-effects:
+    image: davidamacey/opensoundroom-worker-effects:${OPENSOUNDROOM_VERSION:-0.1.0}
+    build: !reset null
+  web:
+    image: davidamacey/opensoundroom-web:${OPENSOUNDROOM_VERSION:-0.1.0}
+    build: !reset null

@@ -1,0 +1,46 @@
+# Test tiers. Every test file and every pytest marker belongs to one. A tier says what runs it and
+# what it needs, so a test with no tier is a failure and not a silent omission.
+# `runs` is the command as scripts/wave.sh writes it, without its `timeout N`: the guard checks it.
+# Globs: ** crosses directories. Provenance: the shape of OpenPapers' tiers.toml (commit 18bf766).
+
+[tier.unit]
+description = "Offline tests of the services, settings, rules and the repo's own scripts."
+runs = ".venv/bin/pytest tests/unit tests/contract"
+needs = []
+paths = ["tests/unit/**", "tests/conftest.py"]
+markers = []
+
+[tier.contract]
+description = "The frozen contract on the fake API, and the engine servers' wire on their fakes."
+runs = ".venv/bin/pytest tests/unit tests/contract"
+needs = []
+paths = ["tests/contract/**", "tests/fakes/**"]
+markers = []
+
+[tier.db]
+description = "Migrations, repositories and query plans on a real PostgreSQL."
+runs = ".venv/bin/pytest tests/db -v -m db"
+needs = ["docker"]
+paths = ["tests/db/**"]
+markers = ["db"]
+
+[tier.gpu]
+description = "Real models on a booked graphics card (server waves only)."
+runs = ".venv/bin/pytest tests/gpu -v -m gpu"
+needs = ["docker", "a booked graphics card", "downloaded models"]
+paths = ["tests/gpu/**"]
+markers = ["gpu"]
+
+[tier.shell]
+description = "The setup and control scripts, with a stand-in for docker."
+runs = "scripts/shell_tests.sh"
+needs = []
+paths = ["tests/shell/**"]
+markers = []
+
+[tier.web]
+description = "Pure logic of the web pages."
+runs = "cd frontend && npm test"
+needs = []
+paths = ["frontend/src/**/*.test.ts"]
+markers = []
