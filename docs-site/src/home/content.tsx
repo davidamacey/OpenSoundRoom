@@ -96,7 +96,7 @@ export const start = {
   ],
   code: `git clone https://github.com/davidamacey/OpenSoundRoom.git
 cd OpenSoundRoom
-./setup-opensoundroom.sh --published
-./opensoundroom.sh start`,
+./setup-opensoundroom.sh
+./opensoundroom.sh start --build`,
   after: 'Then open http://127.0.0.1:5773 and choose a model. Without a card the page and the library search still work.',
 };

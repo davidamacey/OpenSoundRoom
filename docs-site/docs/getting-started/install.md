@@ -13,22 +13,20 @@ is generated. Keep about 60 GB of disk free for both models and their images.
 ```bash
 git clone https://github.com/davidamacey/OpenSoundRoom.git
 cd OpenSoundRoom
-./setup-opensoundroom.sh --published     # writes .env and the secrets; safe to run again
-./opensoundroom.sh start
+./setup-opensoundroom.sh          # writes .env and the secrets; safe to run again
+./opensoundroom.sh start --build
 ```
 
 On a server with a card the setup writes `COMPOSE_PROFILES=gpu` to `.env`, which starts the
 [model workers](../operations/models.md#the-model-workers). Their images are large (about 10 GB each),
-so the first start takes a while.
+so the first build takes a while.
 
-`--published` runs the images on [Docker Hub](https://hub.docker.com/r/davidamacey/opensoundroom-api) that
-belong to this checkout's version. Without it, `./opensoundroom.sh start --build` builds them from the
-checkout.
+Images on Docker Hub come with the 0.1.0 release. Until then the images are built from the checkout.
 
 Open `http://127.0.0.1:5773` and [make your first sound](first-sound.md). `./opensoundroom.sh help` lists the commands.
 
 To update, [back up](../operations/backup-restore.md), run `git pull` and then `./opensoundroom.sh update`,
-which pulls the published images, or rebuilds your own on fresh base images, and starts them.
+which rebuilds the images on fresh base images and starts them.
 
 The setup downloads no model and starts nothing. It makes the [model store](../operations/models.md)
 folder and five files in `secrets/`, readable only by you:
