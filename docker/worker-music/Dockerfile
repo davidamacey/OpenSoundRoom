@@ -4,9 +4,9 @@
 # commit (tag v0.1.8), in an environment of its own (backend/requirements/ace.lock: Python 3.11, torch
 # 2.10, CUDA 12.8). It holds no weights. The worker runs in a
 # Python 3.12 environment of its own and starts the server as a child process.
-FROM ghcr.io/astral-sh/uv:0.9.18@sha256:5713fa8217f92b80223bc83aac7db36ec80a84437dbc0d04bbc659cae030d8c9 AS uv
+FROM ghcr.io/astral-sh/uv:0.14.0@sha256:63f073253f2826c7776cfd6072c08003422c4ada0ed87c7edc734ad2358f2c7f AS uv
 
-FROM python:3.12-slim@sha256:d348349087e79cfc52b4a3eda389c62ff9cee8f71f01cafb9e0f4e3e7eb70c14 AS base
+FROM python:3.15-slim@sha256:0f67aa500f18586fe4e9bb124c4431661e28e5254fddab76027fc8b8fc751b8a AS base
 # The upgrade takes the Debian security fixes the pinned base predates.
 # hadolint ignore=DL3005,DL3008
 RUN apt-get update \

@@ -3,9 +3,9 @@
 # The effects worker: our Celery worker, FFmpeg, and MOSS-SoundEffect v2.0's own pipeline from its
 # pinned commit, in an environment of its own (backend/requirements/moss.lock: torch 2.9, CUDA
 # 12.8). It holds no weights. The worker runs the pipeline as a child process (engines/moss_runner.py).
-FROM ghcr.io/astral-sh/uv:0.9.18@sha256:5713fa8217f92b80223bc83aac7db36ec80a84437dbc0d04bbc659cae030d8c9 AS uv
+FROM ghcr.io/astral-sh/uv:0.14.0@sha256:63f073253f2826c7776cfd6072c08003422c4ada0ed87c7edc734ad2358f2c7f AS uv
 
-FROM python:3.12-slim@sha256:d348349087e79cfc52b4a3eda389c62ff9cee8f71f01cafb9e0f4e3e7eb70c14 AS base
+FROM python:3.15-slim@sha256:0f67aa500f18586fe4e9bb124c4431661e28e5254fddab76027fc8b8fc751b8a AS base
 # The upgrade takes the Debian security fixes the pinned base predates. g++ stays: torch.compile
 # builds code when the model is first loaded, and the measured setup had a compiler.
 # hadolint ignore=DL3005,DL3008
