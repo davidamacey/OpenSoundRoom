@@ -5,6 +5,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); ver
 
 ## [Unreleased]
 
+### Added
+
+- `OPENSOUNDROOM_DATA_DIR` keeps the PostgreSQL data in a folder of your choice, for example on a fast disk. Empty: the
+  Docker volume, as before.
+
 ## [0.1.0] - 2026-12-29
 
 The first public release.

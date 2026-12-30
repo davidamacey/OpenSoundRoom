@@ -71,7 +71,7 @@ services:
     # The entrypoint starts as root to own the data folder, then runs the server as `postgres`.
     cap_add: [CHOWN, DAC_OVERRIDE, FOWNER, SETGID, SETUID]
     tmpfs: [/tmp, /var/run/postgresql]
-    volumes: ["opensoundroom_pgdata:/var/lib/postgresql"]
+    volumes: ["${OPENSOUNDROOM_DATA_DIR:-opensoundroom_pgdata}:/var/lib/postgresql"]
     networks:
       default:
         aliases: [opensoundroom-postgres]

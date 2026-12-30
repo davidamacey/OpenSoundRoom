@@ -27,6 +27,7 @@ default. Secrets are files, listed at the end.
 | `OPENSOUNDROOM_OUTPUT_DIR` | empty | path | Host folder for the generated and imported files; it must exist and be writable by OPENSOUNDROOM_UID. Empty: the Docker volume opensoundroom_outputs. In the containers it is /outputs. |
 | `OPENSOUNDROOM_MODELS_DIR` | `./models` | path | Host folder of the model store (&#60;models root&#62;). This app's weights are under its sound/ folder, as &#60;family&#62;/&#60;variant&#62;/&#60;revision&#62;/, and the containers see that folder as /models. The setup makes ./models; any other folder must exist. |
 | `OPENSOUNDROOM_SECRETS_DIR` | `./secrets` | text | Host folder with the secret files, mounted read-only. |
+| `OPENSOUNDROOM_DATA_DIR` | empty | text | Host folder for the PostgreSQL data, for example on a fast disk. Empty: the Docker volume opensoundroom_pgdata. Choose before the first start; a later change starts an empty database unless you copy the data first. |
 | `OPENSOUNDROOM_UID` | `1000` | whole number | User and group the containers run as: the owner of the secret files (`id -u`, `id -g`). |
 | `OPENSOUNDROOM_GID` | `1000` | whole number | User and group the containers run as: the owner of the secret files (`id -u`, `id -g`). |
 
