@@ -43,6 +43,9 @@ ignore_missing_imports = true
 exclude_dirs = ["tests", ".venv", "frontend/node_modules"]
 
 [tool.pytest.ini_options]
+# Passed tests keep no files; a failed one keeps its last run.
+tmp_path_retention_policy = "failed"
+tmp_path_retention_count = 1
 testpaths = ["tests/unit", "tests/contract"]
 pythonpath = ["backend", "tests/fakes"]
 addopts = "--strict-markers"
