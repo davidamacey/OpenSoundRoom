@@ -3,14 +3,14 @@
 # Two images of one build: `runtime` for the API, the migrations and the downloader, and `io` with
 # FFmpeg for the worker that imports library files. Neither holds model code or weights.
 # Provenance: the shape of OpenPapers' docker/backend/Dockerfile (commit 18bf766).
-FROM python:3.12-slim@sha256:d348349087e79cfc52b4a3eda389c62ff9cee8f71f01cafb9e0f4e3e7eb70c14 AS build
+FROM python:3.15-slim@sha256:0f67aa500f18586fe4e9bb124c4431661e28e5254fddab76027fc8b8fc751b8a AS build
 WORKDIR /app
 COPY backend/requirements/api.lock ./
 RUN python -m venv /opt/venv \
     && /opt/venv/bin/pip install --no-cache-dir --require-hashes -r api.lock \
     && /opt/venv/bin/pip uninstall -y pip
 
-FROM python:3.12-slim@sha256:d348349087e79cfc52b4a3eda389c62ff9cee8f71f01cafb9e0f4e3e7eb70c14 AS base
+FROM python:3.15-slim@sha256:0f67aa500f18586fe4e9bb124c4431661e28e5254fddab76027fc8b8fc751b8a AS base
 # The upgrade takes the Debian security fixes the pinned base predates. Compose runs the app with the
 # group of the secret files' owner (1000 by default), which gets a name. A new volume takes the mode of
 # /outputs, so that whichever user compose names can write there.
